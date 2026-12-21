@@ -1,0 +1,7 @@
+# PRIVATE PREVIEW: block all search engines while the board reviews the site.
+User-agent: *
+Disallow: /
+
+# GO-LIVE (Jan 14): replace everything above with the two lines below.
+# User-agent: *
+# Allow: /

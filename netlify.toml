@@ -1,0 +1,45 @@
+# Netlify configuration for the EBLL website.
+# Docs: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# ---------------------------------------------------------------------------
+# PRIVATE PREVIEW: keep search engines away while the board reviews the site.
+# GO-LIVE (Jan 14): delete the X-Robots-Tag line below (and the matching
+# noindex tag in index.html and the Disallow rule in public/robots.txt).
+# ---------------------------------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# API routes used by the site and by n8n.
+[[redirects]]
+  from = "/api/news"
+  to = "/.netlify/functions/news"
+  status = 200
+
+[[redirects]]
+  from = "/api/schedule"
+  to = "/.netlify/functions/schedule"
+  status = 200
+
+# Single-page app: every other path serves the site.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

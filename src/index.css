@@ -1,0 +1,8 @@
+/* Base page styles. Tailwind is loaded without its "preflight" reset so the
+   mockup's own inline styles render exactly as they did in the board review. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+html, body { margin: 0; padding: 0; }
+body { background: #FCF9F2; }
