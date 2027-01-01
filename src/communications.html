@@ -82,7 +82,7 @@ function review(){
  ${editor('title','Website headline')}${editor('body','Website announcement',4)}${s.urgent?editor('banner','Urgent homepage banner'):''}
  <div class="rule"></div><h3>Facebook</h3>${editor('fb','Post',6)}
  <div class="rule"></div><h3>Email</h3><p class="muted small copy">To • ${esc(s.audience)}</p>${editor('subject','Subject')}${editor('email','Message',8)}
- <div class="rule"></div><h3>Board approval</h3><p class="notice block copy">${s.urgent?'Urgent banner enabled':'News only'}${summary()||' · No field changes'}</p><label class="block">Simulated reviewer<select id="who"><option value="">Choose a demo reviewer</option><option>Alex Morgan · Board president</option><option>Jordan Lee · Communications chair</option></select></label><label class="check block"><input type="checkbox" id="confirm">I reviewed the website, field statuses, Facebook post, email audience and expiration.</label>
+ <div class="rule"></div><h3>Board approval</h3><p class="notice block copy">${s.urgent?'Urgent banner enabled':'News only'}${summary()||' · No field changes'}</p><label class="block">Simulated reviewer<select id="who"><option value="">Choose a demo reviewer</option><option>Bryan Dennis · Treasurer / Webmaster</option><option>Dan Quinn · President</option><option>Katie Holbrook · Player Agent / League Administrator</option><option>John Sullivan · Vice President of Baseball</option><option>Bobby McMillan · Vice President of Softball</option></select></label><label class="check block"><input type="checkbox" id="confirm">I reviewed the website, field statuses, Facebook post, email audience and expiration.</label>
  <p class="block small muted">Expires ${fmt(s.until)}. This approval applies only to the demo.</p><p id="err" role="alert"></p><div class="actions"><button id="back2">Back</button><button class="primary" id="approve" disabled>Approve simulation →</button></div></section>
  <aside class="aside"><div class="line" style="margin-bottom:10px"><h3>Family view</h3><span class="tag">Preview only</span></div><div id="web">${website(true)}</div></aside></div>`;
  let keys=Object.keys(s.d).filter(k=>k!=='banner'||s.urgent);
@@ -90,13 +90,13 @@ function review(){
  for(let k of keys)$(k).oninput=e=>{s.d[k]=e.target.value;$('confirm').checked=false;$('web').innerHTML=website(true);validate()};
  $('who').onchange=()=>{$('confirm').checked=false;validate()};$('confirm').onchange=validate;
  $('back').onclick=$('back2').onclick=()=>draw(0);
- $('approve').onclick=()=>{validate();if($('approve').disabled)return;s.reviewer=$('who').value;s.at=Date.now();s.reason='';historyLog.push([s.at,'Approved by '+s.reviewer]);draw(2)}
+ $('approve').onclick=()=>{validate();if($('approve').disabled)return;s.reviewer=$('who').value;s.at=Date.now();s.reason='';historyLog.push([s.at,'Simulated approval by '+s.reviewer]);draw(2)}
 }
 function preview(){
  const off=!!s.reason;
  app.innerHTML=`<button id="home" class="primary" style="margin-bottom:18px">View EBLL homepage →</button><div class="grid"><div><div class="line" style="margin-bottom:10px"><h2>Family view</h2><span class="tag ${off?'':'stamp'}">${off?esc(s.reason):'Approved demo'}</span></div>${website(false,off)}</div>
  <section class="card pad"><h2>Board summary</h2><div class="notice block">${off?'The alert, news item and field changes have cleared. Fields return to awaiting update.':'Approved for this simulation. Use View EBLL homepage to see it on the website.'} No messages were sent.</div>
- <div class="block small muted">Reviewed by ${esc(s.reviewer)}<br>${fmt(s.at)}</div><div class="block inline">${off?'':'<button id="expire">Simulate expiry</button><button id="withdraw">Withdraw update</button>'}<button id="edit">${off?'Reuse draft':'Revise update'}</button></div>
+ <div class="block small muted">Simulated reviewer • ${esc(s.reviewer)}<br>${fmt(s.at)}</div><div class="block inline">${off?'':'<button id="expire">Simulate expiry</button><button id="withdraw">Withdraw update</button>'}<button id="edit">${off?'Reuse draft':'Revise update'}</button></div>
  <div class="channel block"><div class="line"><h3>Facebook</h3><span class="tag">Unsent</span></div><p class="copy">${esc(s.d.fb)}</p></div>
  <div class="channel"><div class="line"><h3>Email</h3><span class="tag">Unsent</span></div><p class="small muted copy">To • ${esc(s.audience)}</p><h3 class="copy">${esc(s.d.subject)}</h3><p class="copy">${esc(s.d.email)}</p></div>
  <div class="channel"><h3>Session activity</h3>${historyLog.map(([t,m])=>'<p class="small">'+esc(m)+'<br><span class="muted">'+fmt(t)+'</span></p>').join('')}</div>
