@@ -1392,22 +1392,24 @@ function Calendar({ go }: { go: (t: TabId) => void }) {
   );
 }
 
+const parentFaq = {
+  register: { q: "How do I register my child, and what does it cost?", a: "Registration and payment are online through the league's Sports Connect site. The board hasn’t confirmed registration dates or fees yet.", lead: "Register:", links: [{ label: "Register on Sports Connect", url: SC_REGISTER_URL }] },
+  age: { q: "What league age is my child, and which division will they play?", a: "Little League places each player by \"league age,\" worked out from birth year and month with an official chart or calculator. Use the calculator to check league age. The board hasn’t confirmed local division cutoffs yet.", links: pick("age", "calc", "baseball", "softball"), page: { label: "See our Divisions Guide", tab: "divisions" } },
+  aid: { q: "Is financial help available?", a: "Cost should never be a barrier to a child playing Little League. If registration fees are a hardship for your family, please reach out to the board about grant opportunities. All requests are kept confidential.", page: { label: "See Financial Help", tab: "financial" } },
+  bat: { q: "What bat can my child use?", a: "Bat rules depend on the division, and baseball and softball have different rules. Check Little League's bat pages before you buy a bat.", links: pick("batRules", "batInfo") },
+  gear: { q: "What equipment do we need to buy or bring?", a: "Little League requires each league to supply team equipment such as bats, balls, catcher's gear, and batting helmets. What families should buy or bring is TBD by the board.", links: pick("equipment") },
+  medical: { q: "Is there a medical release form?", a: "Little League has a one-page medical release that team managers carry with the roster. How EBLL collects it is TBD by the board.", links: pick("medPage", "medPdf") },
+  conduct: { q: "Is there a code of conduct for parents?", a: "Little League has a Sport Parent Code of Conduct and a Parent and Volunteer Pledge. EBLL's own code of conduct is TBD by the board.", links: pick("parentCode", "pledge") },
+  volunteer: { q: "How do I volunteer, and what are the background checks?", a: "Coaches, board members, umpires, and snack shack staff complete a volunteer application, a background check each year, and Abuse Awareness training. Whether EBLL requires parents to volunteer is TBD by the board.", links: pick("volunteer", "bgChecks"), page: { label: "See Volunteer Roles and requirements", tab: "volunteerRoles" } },
+  injury: { q: "What if my child gets hurt?", a: "Tell the coach and the league right away. Little League has an accident notification form and a guide to filing an insurance claim. EBLL's contact for injuries is TBD by the board.", links: pick("accident", "claimHow"), page: { label: "See Safety", tab: "safety" } },
+  stars: { q: "What are All-Stars and tournaments?", a: "All-Stars is Little League's International Tournament, which starts at the district level and can lead to the World Series. How EBLL picks teams and its All-Star dates are TBD by the board.", links: pick("tournament", "worldSeries"), page: { label: "See All-Stars", tab: "allstars" } },
+  challenger: { q: "Does EBLL have a Challenger division?", a: "Challenger is Little League's adaptive division, built so players with disabilities can take part. Whether EBLL offers it is TBD by the board.", links: pick("challenger", "challengerFaq") },
+  rain: { q: "How will I know if a game is rained out?", a: "Check Weather & Rainouts and the league Facebook page for updates. The board hasn’t finalized how families will be notified.", page: { label: "See Weather & Rainouts", tab: "weather" } },
+} satisfies Record<string,FaqItem>;
+
 function Parents({ go }: { go: (t: TabId) => void }) {
   const [open, setOpen] = useState<number | null>(0);
-  const faqs: FaqItem[] = [
-    { q: "How do I register my child, and what does it cost?", a: "Registration and payment are online through the league's Sports Connect site. Use the Register button on this page. Registration dates and fees are TBD by the board.", lead: "Register:", links: [{ label: "Register on Sports Connect", url: SC_REGISTER_URL }] },
-    { q: "What league age is my child, and which division will they play?", a: "Little League places each player by \"league age,\" worked out from birth year and month with an official chart or calculator. Which divisions EBLL runs and its age cutoffs are TBD by the board.", links: pick("age", "calc", "baseball", "softball"), page: { label: "See our Divisions Guide", tab: "divisions" } },
-    { q: "Is financial help available?", a: "Cost should never be a barrier to a child playing Little League. If registration fees are a hardship for your family, please reach out to the board about grant opportunities. All requests are kept confidential.", page: { label: "See Financial Help", tab: "financial" } },
-    { q: "What bat can my child use?", a: "Bat rules depend on the division, and baseball and softball have different rules. Check Little League's bat pages before you buy a bat.", links: pick("batRules", "batInfo") },
-    { q: "What equipment do we need to buy or bring?", a: "Little League requires each league to supply team equipment such as bats, balls, catcher's gear, and batting helmets. What families should buy or bring is TBD by the board.", links: pick("equipment") },
-    { q: "Is there a medical release form?", a: "Little League has a one-page medical release that team managers carry with the roster. How EBLL collects it is TBD by the board.", links: pick("medPage", "medPdf") },
-    { q: "Is there a code of conduct for parents?", a: "Little League has a Sport Parent Code of Conduct and a Parent and Volunteer Pledge. EBLL's own code of conduct is TBD by the board.", links: pick("parentCode", "pledge") },
-    { q: "How do I volunteer, and what are the background checks?", a: "Coaches, board members, umpires, and snack shack staff complete a volunteer application, a background check each year, and Abuse Awareness training. Whether EBLL requires parents to volunteer is TBD by the board.", links: pick("volunteer", "bgChecks"), page: { label: "See Volunteer Roles and requirements", tab: "volunteerRoles" } },
-    { q: "What if my child gets hurt?", a: "Tell the coach and the league right away. Little League has an accident notification form and a guide to filing an insurance claim. EBLL's contact for injuries is TBD by the board.", links: pick("accident", "claimHow"), page: { label: "See Safety", tab: "safety" } },
-    { q: "What are All-Stars and tournaments?", a: "All-Stars is Little League's International Tournament, which starts at the district level and can lead to the World Series. How EBLL picks teams and its All-Star dates are TBD by the board.", links: pick("tournament", "worldSeries"), page: { label: "See All-Stars", tab: "allstars" } },
-    { q: "Does EBLL have a Challenger division?", a: "Challenger is Little League's adaptive division, built so players with disabilities can take part. Whether EBLL offers it is TBD by the board.", links: pick("challenger", "challengerFaq") },
-    { q: "How will I know if a game is rained out?", a: "The rainout notification process is TBD by the board. Updates will be posted on this site and on our Facebook page.", page: { label: "See Weather & Rainouts", tab: "weather" } },
-  ];
+  const faqs: FaqItem[] = Object.values(parentFaq);
   const sectionGrid: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, marginBottom: 28 };
   return (
     <div>
@@ -2205,88 +2207,173 @@ function Contact() {
   );
 }
 
-type ChatMsg = { from: "bot" | "user"; text: string; askEmail?: boolean };
-
-function answerFor(q: string): { text: string; known: boolean } {
-  const s = q.toLowerCase();
-  if (/(\brules?\b|umpire|\bump\b|disputed|bad call|infield fly|balk|protest)/.test(s) && !/(rain|weather)/.test(s)) return { known: true, text: "I can't answer rules questions or weigh in on disputed calls. During a game, the umpire's ruling on the field stands, and managers raise questions with the umpire at the time. For the official rules, see the Little League Rulebook app." };
-  if (/(regist|sign ?up|signup|enroll)/.test(s)) return { known: true, text: "You can register online through Sports Connect. Just tap the Register button on the Home or Parents page to log in. Registration dates are TBD by board." };
-  if (/(field|where|location|address|direction|park)/.test(s)) return { known: true, text: "EBLL plays at Brewster, Johnny Mac, Kiwanis, and Superior fields (addresses and directions TBD). See the Fields tab for locations and parking, and the Calendar tab for games and practices by field." };
-  if (/(rain|weather|cancel|lightning)/.test(s)) return { known: true, text: "How families are notified about rainouts is TBD by board. See the Weather & Rainouts page (under Fields & Schedule) and our Facebook page for updates." };
-  if (/(volunteer|snack|help out)/.test(s)) return { known: true, text: "Thanks for wanting to help! See the Volunteer Roles page (under Get Involved) for how volunteering and background checks work. EBLL's open volunteer jobs and snack shack requirements are TBD by board." };
-  return { known: false, text: "I don't know that one yet. Leave your email and I'll send your question to the league inbox, and a board member will reply." };
+// Ask EBLL resolves topics locally. Never send or retain question text in chat history.
+type ParentTopic = keyof typeof parentFaq;
+type AskTopic = ParentTopic | "parking" | "facilities" | "status" | "updates" | "calendar" | "team" | "rules" | "private" | "report" | "unknown" | "board";
+type AskIntent = {topic: AskTopic; fields: number[]};
+type HelpLink = LLItem & {tab?: TabId; anchor?: string};
+type HelpAnswer = {title: string; text: string; links: HelpLink[]; notice?: Simulation};
+const helpPage = (label: string, tab: TabId, anchor?: string): HelpLink => ({label,tab,anchor,url:pageUrl(tab,anchor)});
+const faqPage = helpPage("Parent FAQs","parents","ebll-faq");
+const mapPage = helpPage("Field map & parking","fields");
+const updatesPage = helpPage("League announcements","announcements");
+const loginLink = {label:"Sign in to Sports Connect",url:SC_LOGIN_URL};
+const askFields = ["Brewster","Johnny Mac","Kiwanis","Superior"];
+const fieldNames = [/\b(?:brewster|brews?ter|field 1|field one)\b/,/\b(?:johnn?y ?ma?c|field 2|field two)\b/,/\b(?:kiwanis|kiwannis|kiwanas|field 3|field three)\b/,/\b(?:superior|field 4|field four)\b/];
+function classifyAsk(raw: string, previous?: AskIntent): AskIntent {
+  const s = raw.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const fields = fieldNames.flatMap((re,i)=>re.test(s)?[i]:[]);
+  if (!fields.length && /\bchurch (street|st)\b/.test(s)) fields.push(0,1);
+  if (!fields.length && /\b(back fields?|skylurs path)\b/.test(s)) fields.push(2,3);
+  const result = (topic: AskTopic, inherit=false): AskIntent => ({topic,fields:fields.length || !inherit ? fields : previous?.fields ?? []});
+  if (/@|\d(?:[\s().-]*\d){6}|https?:|www\.|\b\d{1,4}[/-]\d{1,2}[/-]\d{1,4}\b/i.test(raw) || /\b(my name is|my address is|my email is|password is|date of birth is|born on|dob is)\b/.test(s)) return result("private");
+  if (/\b(abuse|abused|unsafe|harassment|bullying|report misconduct|child protection)\b/.test(s) && !s.includes("abuse awareness training")) return result("report");
+  if (/\b(injury|injuries|injured|hurt|accident|concussion|insurance claim|bleeding|pain|broken|return to play)\b/.test(s)) return result("injury");
+  if (/\b(medical|health form|release form|medical waiver)\b/.test(s)) return result("medical");
+  if (/\b(roster|team assignment|assigned|which team|what team|my team|team list|teammates|password|log ?in|my account|my coach|phone number|contact info|email address)\b/.test(s) && !/rain|cancel|still on|delayed/.test(s)) return result("team");
+  if (/\b(financial|aid|assistance|afford|grant|grants|scholarship|scholarships|hardship|fee waiver|help paying|help with (fees|costs)|cant pay)\b/.test(s)) return result("aid");
+  if (/\b(refund|refunds|cancel (my |a )?registration|withdraw|reimbursement)\b/.test(s)) return result("unknown");
+  if (/\b(latest (news|announcement|notice)|field (cleanup|clean up)|volunteer day)\b/.test(s)) return result("updates");
+  if (/\b(bathrooms?|restrooms?|toilets?)\b/.test(s) || /(?:where|find|location).*(?:snack shack|concession)/.test(s)) return result("facilities");
+  if (/\b(parking|park|directions?|address|drive|lot|map|how (do i |to )?get to)\b/.test(s) && !/park.*(open|closed)/.test(s)) return result("parking",!/\b(all fields|both lots)\b/.test(s));
+  if (/\b(latest|news|announcements?|updates?|notices?|cleanup|clean up|volunteer day)\b/.test(s) && !/rain|cancel|weather|status|delay|field|game|practice/.test(s)) return result("updates");
+  if (/\b(rain\w*|weather|lightning|thunder\w*|postpon\w*|cancel\w*|called off|delays?|delayed|playable|washed out|status|closed|closures?|fields? (?:are )?open|still on|going ahead|still playing|playing today|playing tonight|games? on|practice on|is it on|are we on)\b/.test(s) || (/\b(open|available|play|playing|today|tonight|happening|on as scheduled)\b/.test(s) && (fields.length || /\b(fields?|games?|practice)\b/.test(s)))) return result("status",/\b(it|there|that field|that game)\b/.test(s));
+  if (/\b(challenger|adaptive|disabilities|disability|special needs)\b/.test(s)) return result("challenger");
+  if (/\b(all ?stars?|tournament\w*|world series)\b/.test(s)) return result("stars");
+  if (/\b(code of conduct|pledge|parent conduct|parent behavior|sportsmanship)\b/.test(s)) return result("conduct");
+  if (/\b(bats?|usabat|bbcor|usssa|batting rules)\b/.test(s)) return result("bat");
+  if (/\b(equipment|gear|cleats?|gloves?|helmets?|uniforms?|bring|need to buy|what to buy|wear)\b/.test(s)) return result("gear");
+  if (/\b(bad call|dispute\w*|protest|balk|strike zone|infield fly|ruling|rulebook|rules?|umpire call|was he out|was she out)\b/.test(s)) return result("rules");
+  if (/\b(volunteer\w*|background checks?|cori|sign up to umpire|be an umpire|how do i coach|snack shack|help out|help coach|coaching|become an? (coach|umpire|manager)|be a coach|to coach|as a coach|training|sign up for shifts?)\b/.test(s)) return result("volunteer");
+  if (/\b(age|ages|aged|divisions?|age groups?|cutoffs?|eligible|eligibility|years? old|yrs? old|\d+yo|tee ?ball|t ball|minors?|majors?|what level|which level)\b/.test(s)) return result("age");
+  if (/\b(regist\w*|sign ?ups?|sign (?:my |our |a )?(?:kids?|children|child|player|daughter|son|them|him|her) up|enroll\w*|costs?|fees?|how much|pricing|price|deadline|payment|join the league)\b/.test(s)) return result("register");
+  if (/\b(schedule\w*|calendar|what time|when (is|are|does)|game times?|practice times?)\b/.test(s)) return result("calendar");
+  if (/\b(board|president|player agent|treasurer|contact|who do i ask)\b/.test(s)) return result("board");
+  if (fields.length && previous?.topic==="status" && /^(?:what about |how about |and )?(brewster|johnn?y ?ma?c|kiwanis|superior|field [1-4])$/.test(s)) return result("status");
+  if (fields.length || /\bfields?\b/.test(s)) return result("parking");
+  return result("unknown");
 }
 
-function AskEBLL() {
-  const narrow = useNarrow();
-  const [isOpen, setIsOpen] = useState(false);
-  const [msgs, setMsgs] = useState<ChatMsg[]>([{ from: "bot", text: "Hi! I'm Ask EBLL (demo). Ask me about registration, fields, rainouts, or volunteering." }]);
-  const [draft, setDraft] = useState("");
-  const [email, setEmail] = useState("");
-  const [emailSent, setEmailSent] = useState(false);
-
-  const ask = (q: string) => {
-    const text = q.trim();
-    if (!text) return;
-    const a = answerFor(text);
-    setMsgs((m) => [...m, { from: "user", text }, { from: "bot", text: a.text, askEmail: !a.known }]);
-    setDraft("");
-    if (!a.known) setEmailSent(false);
-  };
-
-  const quick = ["How do I register?", "Where are the fields?", "Is there a rainout?", "How do I volunteer?"];
-
-  if (!isOpen) {
-    return (
-      narrow ? (
-        <button className="ebll-on-gold" type="button" aria-label="Open Ask EBLL chat" title="Ask EBLL" onClick={() => setIsOpen(true)} style={{ ...paint(GOLD_BRIGHT), color: NAVY, border: `3px solid ${NAVY}`, borderRadius: 999, width: 48, height: 48, padding: 0, fontSize: 22, lineHeight: 1, cursor: "pointer", boxShadow: "0 6px 18px rgba(16,35,68,0.3)" }}><span aria-hidden="true">💬</span></button>
-      ) : (
-      <button className="ebll-on-gold" type="button" onClick={() => setIsOpen(true)} style={{ ...paint(GOLD_BRIGHT), color: NAVY, border: `3px solid ${NAVY}`, borderRadius: 999, padding: "12px 20px", fontWeight: 800, fontSize: 16, cursor: "pointer", boxShadow: "0 6px 18px rgba(16,35,68,0.3)" }}>
-        💬 Ask EBLL
-      </button>
-      )
-    );
+function askAnswer(intent: AskIntent, update?: Simulation|null): HelpAnswer {
+  const {topic,fields} = intent;
+  const active = update && update.until > Date.now() ? update : undefined;
+  const board = helpPage("Board directory","board");
+  const weather = helpPage("Weather & rainouts","weather");
+  const reply = (title:string,text:string,links:HelpLink[],notice?:Simulation): HelpAnswer => ({title,text,links,notice});
+  if (topic==="private") return reply("Keep personal details private","Ask about a topic without names, contact information, dates of birth or account details. Use Sports Connect for private account questions.",[loginLink,faqPage]);
+  if (topic==="report") return reply("Reporting a concern","This chat cannot take reports. Please use the official reporting guidance. Keep names and incident details out of chat.",[LL.reporting,helpPage("League safety","safety")]);
+  if (topic==="team") return reply("Your team & account","Sign in to Sports Connect to check your own team and registration. Ask EBLL has no access to rosters, personal contact details or accounts.",[loginLink]);
+  if (topic==="rules") return reply("Game rules","I can’t interpret plays or settle umpire decisions. Ask your team manager about a specific play, or check the official rulebook.",[LL.rulebookApp]);
+  if (topic==="board") return reply("League contacts","Find the board member responsible for your question in the directory. This preview doesn’t send messages.",[board,faqPage]);
+  if (topic==="calendar") return reply("Games & practices","Check the calendar for scheduled events. Confirm your team’s time and location with your coach. The preview doesn’t confirm individual games.",[helpPage("League calendar","calendar"),loginLink,weather]);
+  if (topic==="facilities") return reply("Restrooms & Snack Shack","The restrooms are in the Snack Shack building between Brewster (Field 1) and Church Street, near the Church Street lot.",[mapPage]);
+  if (topic==="parking") {
+    const lots = PARKING_LOTS.filter(l=>!fields.length || fields.some(i=>l.id===(i<2?"church":"back")));
+    return reply("Field directions",lots.map(l=>l.serves+"\n"+l.address+(l.driving?"\n"+l.driving:"")).join("\n\n"),[...lots.map(l=>({label:"Directions to "+l.name,url:l.href})),mapPage]);
   }
-  return (
-    <div className="ebll-site" style={{ width: 330, maxWidth: "calc(100vw - 32px)", ...paint(CARD_BG), border: `1px solid ${LINE}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 10px 30px rgba(16,35,68,0.28)", colorScheme: "light" }}>
-      <style>{FORCE_LIGHT_CSS}</style>
-      <div className="ebll-on-dark" style={{ background: NAVY, color: "#FFFFFF", padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `3px solid ${GOLD}` }}>
-        <div>
-          <div style={{ fontWeight: 800 }}>Ask EBLL</div>
-          <div className="ebll-gold" style={{ fontSize: 12, color: GOLD_BRIGHT }}>FAQ chat bot · demo</div>
-        </div>
-        <button type="button" onClick={() => setIsOpen(false)} style={{ background: "transparent", color: "#FFFFFF", border: "none", fontSize: 22, cursor: "pointer" }} aria-label="Close Ask EBLL chat">×</button>
-      </div>
-      <div style={{ padding: 12, maxHeight: 260, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, ...paint(PAGE_BG) }}>
-        {msgs.map((m, i) => (
-          <div className={m.from === "bot" ? "ebll-on-light" : "ebll-on-dark"} key={i} style={{ alignSelf: m.from === "bot" ? "flex-start" : "flex-end", maxWidth: "85%", ...paint(m.from === "bot" ? CARD_BG : NAVY2), color: "#FFFFFF", border: `1px solid ${m.from === "bot" ? LINE : NAVY}`, borderRadius: 12, padding: "8px 11px", fontSize: 14, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-            {m.text}
-            {m.askEmail && (
-              <div style={{ marginTop: 8 }}>
-                {emailSent ? (
-                  <div className="ebll-light" style={{ color: LIGHT, fontWeight: 700, fontSize: 13 }}>✓ Sent to the league inbox (demo)</div>
-                ) : (
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <input value={email} onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} placeholder="Your email" aria-label="Your email" style={{ flex: 1, minWidth: 0, border: `1px solid ${GOLD}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, ...paint(PAGE_BG), color: "#FFFFFF" }} />
-                    <button className="ebll-on-gold" type="button" onClick={() => setEmailSent(true)} style={{ ...paint(GOLD_BRIGHT), color: NAVY, border: "none", borderRadius: 8, padding: "6px 10px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Send</button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-      <div style={{ padding: "8px 12px", display: "flex", flexWrap: "wrap", gap: 6, borderTop: `1px solid ${LINE}` }}>
-        {quick.map((q) => (
-          <button className="ebll-on-gold" key={q} type="button" onClick={() => ask(q)} style={{ ...paint(GOLD_BRIGHT), color: NAVY, border: `1px solid ${GOLD}`, borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>{q}</button>
-        ))}
-      </div>
-      <div style={{ padding: "8px 12px 12px", display: "flex", gap: 6 }}>
-        <input value={draft} onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value)} onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => { if (e.key === "Enter") ask(draft); }} placeholder="Type a question..." aria-label="Type your question for Ask EBLL" style={{ flex: 1, minWidth: 0, border: `1px solid ${GOLD}`, borderRadius: 8, padding: "8px 10px", fontSize: 14, ...paint(PAGE_BG), color: "#FFFFFF" }} />
-        <button className="ebll-on-dark" type="button" onClick={() => ask(draft)} style={{ background: NAVY, color: "#FFFFFF", border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, cursor: "pointer" }}>Ask</button>
-      </div>
+  if (topic==="updates") return reply("League updates",active?"Here’s the latest announcement approved in this simulation.":"There’s no active Communications Center update in this tab. Preview stories are examples.",[updatesPage],active);
+  if (topic==="status" || topic==="rain") {
+    const relevant = active && (active.fields.some(Boolean) || /\b(rain\w*|weather|cancel\w*|delay\w*|closed|postpon\w*|lightning)\b/i.test(active.title+" "+active.body)) ? active : undefined;
+    const targets = fields.length ? fields : [0,1,2,3];
+    const lines = relevant ? targets.map(i=>askFields[i]+" — "+["No update","Closed","Open","Delayed"][relevant.fields[i]]).join("\n") : "No current field decision is available here. Sample field cards don’t confirm play.";
+    const guidance = relevant ? "Check with your coach about a specific game or practice." : parentFaq.rain.a+" Confirm with your coach before heading out.";
+    return reply(relevant?"Simulated field update":"Weather & field status",lines+"\n\n"+guidance,[weather,mapPage,updatesPage,{label:"EBLL on Facebook",url:FB_URL}],relevant);
+  }
+  if (topic==="unknown") return reply("I couldn’t match that question","Try a shorter question about league age, fees, equipment or volunteering. For anything specific to your family, check with the league directly.",[faqPage,board]);
+  const item: FaqItem = parentFaq[topic];
+  const links: HelpLink[] = [...(item.links ?? [])];
+  if (item.page) links.push(helpPage(item.page.label,item.page.tab));
+  const prefix = topic==="injury" ? "I can share league forms, but can’t provide medical advice.\n" : "";
+  return reply(item.q,prefix+item.a,links.length?links:[faqPage]);
+}
+const askStyles = `
+.ebll-site [data-floating=bottom]:has(.ask-panel){z-index:65}
+.ask-panel,.ask-panel *{box-sizing:border-box}
+.ask-panel{width:min(384px,calc(100vw - 32px));height:min(560px,calc(100dvh - 106px - env(safe-area-inset-bottom)));overflow:hidden;display:flex;flex-direction:column;background:#fcf9f2;border:1px solid #d6dce5;border-radius:18px;box-shadow:0 12px 42px #10234438;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.ask-panel button{cursor:pointer;font-weight:700;border:0;font-size:14px;min-height:40px}
+.ask-panel button:hover{filter:brightness(.96)}
+.ask-top{background:#102344;border-bottom:3px solid #f5bf36;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.ask-top button{background:transparent;padding:4px}
+.ask-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+.ask-body a{display:block;padding:7px 0;font-weight:700;font-size:14px}
+.ask-bubble{background:#fff;padding:13px;border:1px solid #e2e5e9;border-radius:4px 15px 15px;margin-bottom:12px;white-space:pre-line}
+.ask-picks{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.ask-picks button{background:white;border:1px solid #becbd8;border-radius:12px;text-align:left;padding:8px 11px}
+.ask-panel form{background:white;border-top:1px solid #dbe2ec;padding:10px 12px;display:flex;gap:8px;align-items:stretch}
+.ask-panel input{min-width:0;flex:1;border:1px solid #9aaabc;border-radius:10px;padding:10px;font-size:16px;background:white}
+.ask-panel form button{border-radius:10px;background:#f5bf36;padding:0 16px}
+.ask-panel form button:disabled{opacity:.62;cursor:default}
+@media(max-height:480px){.ask-top{padding:1px 10px}.ask-panel form{padding:6px}.ask-panel{height:calc(100dvh - 85px)}}
+`;
+function AskEBLL({go}:{go:(tab:TabId,anchor?:string)=>void}) {
+  const update = useContext(Sim);
+  const [open,setOpen] = useState(false);
+  const [draft,setDraft] = useState("");
+  const [history,setHistory] = useState<AskIntent[]>([]);
+  const opener = useRef<HTMLButtonElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const last = history.at(-1);
+  const answer = last ? askAnswer(last,update) : null;
+  const notice = answer?.notice;
+  const close = (restore=true)=>{
+    setOpen(false);setDraft("");setHistory([]);
+    if (restore) requestAnimationFrame(()=>opener.current?.focus({preventScroll:true}));
+  };
+  useLayoutEffect(()=>{
+    if (!open) return;
+    if (scroll.current) scroll.current.scrollTop=0;
+    if (!last && window.innerWidth>650) input.current?.focus({preventScroll:true});
+  },[open,history]);
+  function ask(intent:AskIntent) {
+    setHistory(old=>[...old.slice(-7),intent]);
+    setDraft("");
+    input.current?.blur();
+  }
+  function link(l:HelpLink) {
+    const tab = l.tab;
+    return <a className="ebll-gold" key={l.url} href={l.url} target={tab?undefined:"_blank"} rel={tab?undefined:"noopener noreferrer"}
+      onClick={tab ? e=>followLink(e,()=>{close(false);go(tab,l.anchor)}) : undefined}>{l.label} <span aria-hidden="true">{tab?"→":"↗"}</span></a>;
+  }
+  if (!open) return <button ref={opener} className="ebll-on-gold" type="button" aria-label="Open Ask EBLL chat" aria-haspopup="dialog" onClick={()=>setOpen(true)}
+    style={{display:"flex",gap:7,alignItems:"center",background:GOLD_BRIGHT,border:"2px solid "+NAVY,borderRadius:30,padding:"11px 15px",fontWeight:800,fontSize:15,cursor:"pointer",boxShadow:"0 5px 16px #10234435"}}>
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 18a9 9 0 1 1 5 3l-7 1z"/><path d="M7 10h10M7 14h6"/></svg>Ask EBLL</button>;
+  const shortcuts: [string,AskTopic][] = [["Field status","status"],["Parking","parking"],["Latest news","updates"],["Registration","register"],["League age","age"],["Equipment","gear"],["Volunteering","volunteer"]];
+  return <section className="ask-panel" role="dialog" aria-label="Ask EBLL" onKeyDown={e=>{if(e.key==="Escape") close()}}>
+    <style>{askStyles}</style>
+    <div className="ask-top ebll-on-dark">
+      <div style={{flex:1}}><strong style={{fontSize:18}}>Ask EBLL</strong><div style={{fontSize:12}}>Parent guide · Board preview</div></div>
+      {last && <button type="button" onClick={()=>{setHistory([]);setDraft("")}}>Start over</button>}
+      <button type="button" aria-label="Close Ask EBLL" onClick={()=>close()} style={{fontSize:24,width:36}}>×</button>
     </div>
-  );
+    <div className="ask-body" ref={scroll} tabIndex={0} aria-label="Answers and topics">
+      <div aria-live="polite" aria-atomic="true">
+        {answer ? <div className="ask-bubble">
+          <strong className="ebll-gold" style={{display:"block",fontSize:17,lineHeight:1.3,marginBottom:8}}>{answer.title}</strong>
+          {answer.text}
+          {notice && <div style={{marginTop:12,padding:12,borderLeft:"4px solid #f5bf36",background:"#fcf9f2"}}>
+            <small>Simulation · {eastern(notice.at)}</small>
+            <strong style={{display:"block",margin:"5px 0"}}>{notice.title}</strong>
+            {notice.body}
+            <small style={{display:"block",marginTop:8}}>Expires {eastern(notice.until)}</small>
+          </div>}
+          <div style={{marginTop:8}}>{answer.links.map(link)}</div>
+        </div> : <div className="ask-bubble"><strong className="ebll-gold" style={{fontSize:17}}>How can I help?</strong><br/>Ask a league question or choose a topic. Try “Where do I park for Kiwanis?”</div>}
+      </div>
+      <div className="ask-picks">
+        {history.length>1 && <button type="button" onClick={()=>setHistory(old=>old.slice(0,-1))}>← Previous answer</button>}
+        {(last?.topic==="status" || last?.topic==="parking") && askFields.map((name,i)=><button type="button" key={name} onClick={()=>ask({topic:last.topic,fields:[i]})}>{name}</button>)}
+        {shortcuts.filter(([,t])=>t!==last?.topic).map(([label,topic])=><button type="button" key={topic} onClick={()=>ask({topic,fields:[]})}>{label}</button>)}
+      </div>
+      {!answer?.links.some(l=>l.anchor==="ebll-faq") && link(faqPage)}
+      <div style={{fontSize:12,marginTop:8}}>Answers come from league pages and this tab’s simulated updates. Questions stay in this browser.</div>
+    </div>
+    <div style={{fontSize:12,padding:"6px 12px",background:"#edf2f8"}}>Leave out names, birth dates and private details.</div>
+    <form onSubmit={e=>{e.preventDefault();if(draft.trim()) ask(classifyAsk(draft,last))}}>
+      <input ref={input} value={draft} autoComplete="off" maxLength={240} spellCheck={false} aria-label="Ask a league question" placeholder={last?"Ask a follow-up…":"Type a question…"} onChange={e=>setDraft(e.target.value)}/>
+      <button type="submit" disabled={!draft.trim()} className="ebll-on-gold">Ask</button>
+    </form>
+  </section>;
 }
 
 // Preview-only. The isolated frame sends approved public copy, never reviewer or audience details.
@@ -2478,7 +2565,7 @@ function LeagueSite({openCenter}:{openCenter:()=>void}) {
       </footer>
 
       <Floating edge="bottom" align="end">
-        <AskEBLL />
+        <AskEBLL go={nav} />
       </Floating>
     </div>
   );
