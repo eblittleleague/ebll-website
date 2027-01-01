@@ -2320,6 +2320,18 @@ export default function App() {
   const [started,setStarted] = useState(isCenter);
   const [update,setUpdate] = useState<Simulation|null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  // Match the editor layout to its visible box, including scaled mobile previews.
+  function sizeEditor() {
+    const el = frame.current;
+    if (el && el.clientWidth && el.clientHeight) el.contentWindow?.postMessage({type:"ebll-size",width:el.clientWidth,height:el.clientHeight},"*");
+  }
+  useLayoutEffect(()=>{
+    if (!center || !frame.current) return;
+    const observer = new ResizeObserver(sizeEditor);
+    observer.observe(frame.current);
+    sizeEditor();
+    return ()=>observer.disconnect();
+  },[center]);
   function switchView(show:boolean) {
     history.pushState(null,"",show ? centerPath : "/");
     setStarted(true);
@@ -2349,7 +2361,7 @@ export default function App() {
   return <>
     {started && <div style={{display:center?"flex":"none",height:"100dvh",flexDirection:"column",background:"#102846"}}>
       <button type="button" onClick={()=>switchView(false)} style={{alignSelf:"center",background:"transparent",border:0,padding:"10px 16px",fontWeight:700,color:"#ffda77",cursor:"pointer"}}>← View website preview</button>
-      <iframe ref={frame} title="EBLL Communications Center demo" sandbox="allow-scripts" srcDoc={centerHTML} style={{border:0,width:"100%",flex:1,minHeight:0}} />
+      <iframe ref={frame} onLoad={sizeEditor} title="EBLL Communications Center demo" sandbox="allow-scripts" srcDoc={centerHTML} style={{border:0,width:"100%",flex:1,minHeight:0}} />
     </div>}
     {!center && <Sim.Provider value={started ? update : undefined}><LeagueSite openCenter={()=>switchView(true)} /></Sim.Provider>}
   </>;
@@ -2399,7 +2411,7 @@ function LeagueSite({openCenter}:{openCenter:()=>void}) {
       <style>{FORCE_LIGHT_CSS}</style>
       <div className="ebll-on-gold" style={{ background: GOLD, color: NAVY, textAlign: "center", fontWeight: 700, fontSize: 13, padding: "6px 12px", letterSpacing: 0.3 }}>
         {demo ? "Simulated update • This tab only • Expires " + eastern(demo.until) : "Board preview • Sample content"}
-        {previewHost && <button type="button" onClick={openCenter} style={{margin:"3px 8px",padding:"7px 12px",borderRadius:7,background:NAVY,color:"white",border:0,cursor:"pointer",fontWeight:700}}>{demo === undefined ? "Communications Center demo →" : "← Back to Communications Center"}</button>}
+        {previewHost && <button type="button" onClick={openCenter} style={{margin:"3px 8px",padding:"7px 12px",borderRadius:7,background:"#fff9e5",color:NAVY,border:"1px solid "+NAVY,cursor:"pointer",fontWeight:700}}>{demo === undefined ? "Communications Center demo →" : "← Back to Communications Center"}</button>}
         {demo === undefined && <button type="button" aria-pressed={alertOn} onClick={() => setAlertOn(!alertOn)} style={{ marginLeft: 12, background: "transparent", border: "1px solid " + NAVY, borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: NAVY }}>{alertOn ? "Hide sample urgent alert" : "Preview sample urgent alert"}</button>}
       </div>
       <header style={{ ...paint(CARD_BG), borderBottom: "3px solid " + GOLD, boxShadow: "0 2px 12px rgba(16,35,68,0.07)", position: "relative", zIndex: 40 }}>
