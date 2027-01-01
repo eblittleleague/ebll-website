@@ -1661,12 +1661,9 @@ function CoachTrainingSection({ go }: { go: (t: TabId) => void }) {
   ];
   return (
     <div style={{ ...card, marginTop: 18, borderTop: "4px solid " + GOLD }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-        <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 19 }}>Training, certifications &amp; code of conduct</div>
-        <SampleTag text="Public links" />
-      </div>
-      <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>Public resources for coaches. External links open in a new tab.</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginTop: 12 }}>
+      <h2 style={{ margin: 0, fontSize: 22 }}>Training and code of conduct</h2>
+      <p style={{ fontSize: 15, lineHeight: 1.5, margin: "6px 0 0" }}>Check with the EBLL Safety Officer for this season’s training requirements and deadlines.</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 12, marginTop: 12 }}>
         {rows.map((r) => (
           <div key={r.name} style={{ ...paint(PAGE_BG), border: "1px solid " + GOLD, borderRadius: 10, padding: "12px 14px" }}>
             <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 16 }}>{r.name}</div>
@@ -1681,110 +1678,34 @@ function CoachTrainingSection({ go }: { go: (t: TabId) => void }) {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 12, padding: "10px 12px", border: "2px solid " + GOLD_BRIGHT, borderRadius: 8, fontWeight: 700, fontSize: 14 }}>Which trainings EBLL requires each season, and deadlines: TBD, confirm with the Safety Officer and board.</div>
-      <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 16, marginTop: 16 }}>Official Little League rules &amp; resources</div>
-      <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, lineHeight: 1.5, marginTop: 4 }}>These are public pages on littleleague.org.</div>
+      <h2 style={{ margin: "24px 0 0", fontSize: 22 }}>Little League rules and pitching resources</h2>
       <LinkList items={pick("ruleChanges", "pitchRules", "pitchSmart")} />
-      <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, marginTop: 10 }}>The rule changes page is renamed each year. EBLL's local rules and safety plan: TBD by board, shown here after login.</div>
       <div style={{ marginTop: 8 }}>
-        <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => go("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>More coach links on the Resources page →</a>
+        <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => go("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Browse all league resources →</a>
       </div>
     </div>
   );
 }
 
 function Coaches({ go }: { go: (t: TabId) => void }) {
-  const tiles = [
-    { icon: "\ud83d\udcc5", t: "Field schedule", d: "Practice times and field assignments for coaches." },
-    { icon: "\u26be", t: "Equipment", d: "Checkout and return requests for gear and uniforms." },
-    { icon: "\ud83d\udd11", t: "Shed keys", d: "Each head coach receives a shed key at the start of the season and returns it at the end." },
-    { icon: "\ud83d\udcda", t: "Coach resources", d: "Local rules, pitch-count guides, safety plan, and coaches' FAQ." },
+  const links: [TabId, string][] = [
+    ["fields", "Field directions"],
+    ["weather", "Weather and rainouts"],
+    ["safety", "Player safety"],
+    ["contact", "Contact the league"],
   ];
-  const [signedIn, setSignedIn] = useState(false);
-  if (signedIn) {
-    return (
-      <div>
-        <Heading>Coaches' Corner</Heading>
-        <div className="ebll-on-dark" style={{ ...card, background: NAVY, color: "#FFFFFF", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, marginBottom: 18, borderBottom: `5px solid ${GOLD}` }}>
-          <div style={{ flex: "1 1 260px" }}>
-            <div style={{ fontWeight: 700, fontSize: 18 }}>Signed in (preview/demo placeholder; login setup TBD by the board)</div>
-            <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 4 }}>This content is only shown after coach sign-in.</div>
-          </div>
-          <button type="button" className="ebll-on-gold" onClick={() => setSignedIn(false)} style={{ background: GOLD, color: NAVY, fontWeight: 700, borderRadius: 8, padding: "10px 16px", border: "none", cursor: "pointer", fontSize: 16 }}>Sign out (demo)</button>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-          {tiles.map((t) => (
-            <div key={t.t} style={{ ...card, position: "relative" }}>
-              <div style={{ fontSize: 28 }}>{t.icon}</div>
-              <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 17, marginTop: 8 }}>{t.t}</div>
-              <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 4 }}>{t.d}</div>
-            </div>
-          ))}
-        </div>
-        <div style={{ ...card, marginTop: 18, borderTop: "4px solid " + GOLD }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-            <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 19 }}>🔑 Shed keys</div>
-            <SampleTag text="Behind coach sign-in" />
-          </div>
-          <div className="ebll-light" style={{ color: LIGHT, fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>Each head coach receives a shed key at the start of the season and returns it at the end.</div>
-          <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-            <span className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 16 }}>Key sign-out &amp; return</span>
-            <SampleTag text="SAMPLE" />
-          </div>
-          <div style={{ overflowX: "auto", marginTop: 8 }}>
-            <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>
-              <thead>
-                <tr>
-                  {["Coach/Team", "Key #", "Date out", "Date returned"].map((h) => (
-                    <th key={h} scope="col" className="ebll-on-dark" style={{ background: NAVY, color: "#FFFFFF", textAlign: "left", padding: "8px 10px", borderBottom: "2px solid " + GOLD }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ["Sample coach · Sample team", "Sample K-01", "Sample date", "—"],
-                  ["Sample coach · Sample team", "Sample K-02", "Sample date", "Sample date"],
-                ].map((r, i) => (
-                  <tr key={i}>
-                    {r.map((cell, j) => (
-                      <td key={j} className="ebll-light" style={{ color: LIGHT, padding: "8px 10px", borderBottom: "1px solid rgba(255,255,255,0.15)" }}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div style={{ marginTop: 12, padding: "10px 12px", border: "2px solid " + GOLD_BRIGHT, borderRadius: 8, fontWeight: 700, fontSize: 14 }}>Sign-out and return process TBD: verify with Katie Holbrook.</div>
-        </div>
-        <CoachTrainingSection go={go} />
-      </div>
-    );
-  }
   return (
     <div>
       <Heading>Coaches' Corner</Heading>
-      <div className="ebll-on-dark" style={{ ...card, background: NAVY, color: "#FFFFFF", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, marginBottom: 18, borderBottom: `5px solid ${GOLD}` }}>
-        <div style={{ fontSize: 40 }}>🔒</div>
-        <div style={{ flex: "1 1 260px" }}>
-          <div style={{ fontWeight: 700, fontSize: 18 }}>Coach sign-in (preview/demo placeholder; login setup TBD by the board)</div>
-          <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 4 }}>Coaches sign in to see schedules, equipment, and shed key information. Nothing private is shown on the public site. This sign-in is a preview/demo placeholder until the protected coaches' area is linked after launch.</div>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <div className="ebll-on-gold" style={{ ...paint(CARD_BG), color: NAVY, border: `1px solid ${GOLD}`, borderRadius: 8, padding: "10px 12px", fontSize: 14, minWidth: 160 }}>Email</div>
-          <div className="ebll-on-gold" style={{ ...paint(CARD_BG), color: NAVY, border: `1px solid ${GOLD}`, borderRadius: 8, padding: "10px 12px", fontSize: 14, minWidth: 160 }}>••••••••</div>
-          <button type="button" className="ebll-on-gold" onClick={() => setSignedIn(true)} style={{ background: GOLD, color: NAVY, fontWeight: 700, borderRadius: 8, padding: "10px 16px", border: "none", cursor: "pointer", fontSize: 16 }}>Sign in (demo)</button>
-        </div>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-        {tiles.map((t) => (
-          <div key={t.t} style={{ ...card, position: "relative" }}>
-            <div className="ebll-on-gold" style={{ position: "absolute", top: 12, right: 12, fontSize: 11, fontWeight: 700, color: NAVY, ...paint(GOLD_BRIGHT), border: `1px solid ${GOLD}`, borderRadius: 999, padding: "2px 8px" }}>🔒 Locked</div>
-            <div style={{ fontSize: 28 }}>{t.icon}</div>
-            <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 17, marginTop: 8 }}>{t.t}</div>
-            <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 4 }}>{t.d}</div>
-          </div>
+      <nav aria-label="Game day resources" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        {links.map(([page, label]) => (
+          <a key={page} className="ebll-on-gold ebll-btn" href={pageUrl(page)}
+            onClick={e => followLink(e, () => go(page))}
+            style={{ ...paint(GOLD), color: NAVY, borderRadius: 8, padding: "12px 16px", fontSize: 15, fontWeight: 700, textDecoration: "none" }}>
+            {label}
+          </a>
         ))}
-      </div>
+      </nav>
       <CoachTrainingSection go={go} />
     </div>
   );
