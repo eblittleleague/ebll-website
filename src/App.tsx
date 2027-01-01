@@ -1,4 +1,6 @@
-import { useLayoutEffect, useState, useEffect, useRef, type CSSProperties, type ChangeEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+/// <reference types="vite/client" />
+import centerHTML from "./communications.html?raw";
+import { createContext, useContext, useLayoutEffect, useState, useEffect, useRef, type CSSProperties, type ChangeEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Image, Floating, useGrokTheme } from "./canvas-compat";
 import { SHOW_HOME_FIELD_STATUS } from "./config";
 import { useNews } from "./news";
@@ -879,7 +881,7 @@ function NewsCard({ p, variant }: { p: AnnPost; variant: "featured" | "row" }) {
   const isFb = p.src === "From Facebook";
   const featured = variant === "featured";
   const body = (
-    <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+    <div style={{ flex: "1 1 auto", minWidth: 0, overflowWrap:"anywhere", whiteSpace:"pre-line" }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
         <span className={isFb ? "ebll-on-dark" : "ebll-on-gold"} style={{ display: "inline-block", fontSize: 11.5, fontWeight: 700, letterSpacing: 0.3, ...paint(isFb ? NAVY : GOLD), borderRadius: 6, padding: "3px 8px" }}>{p.src}</span>
         <span style={{ fontSize: 13 }}>{p.date}</span>
@@ -966,6 +968,7 @@ function StartHere({ go }: { go: (t: TabId, anchor?: string) => void }) {
 function Announcements({ go }: { go: (t: TabId) => void }) {
   const narrow = useNarrow();
   const live = useNews(true);
+  const archive = usePreviewNews(live ?? ANNOUNCEMENTS);
   return (
     <div>
       <Heading>Announcements</Heading>
@@ -973,7 +976,7 @@ function Announcements({ go }: { go: (t: TabId) => void }) {
         {!live && <SampleTag text="Sample archive" />}
         <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>{live ? "Board-approved league emails and Facebook posts, newest first. Readable without a Facebook account." : "All items below are sample text. Newest first. The real archive would hold board-approved league emails and Facebook posts, readable without a Facebook account."}</span>
       </div>
-      <AnnouncementList items={live ?? ANNOUNCEMENTS} narrow={narrow} />
+      <AnnouncementList items={archive} narrow={narrow} />
       <div style={{ marginTop: 14, padding: "10px 14px", ...paint(CARD_BG), border: "1px solid " + GOLD, borderRadius: 10, color: "#FFFFFF", fontSize: 14 }}>
         ✓ A board member approves every post before it appears on the site.
       </div>
@@ -985,10 +988,11 @@ function Announcements({ go }: { go: (t: TabId) => void }) {
   );
 }
 
-type FieldState = "Open" | "Closed" | "Pending inspection" | "Awaiting update";
+type FieldState = "Delayed" | "Open" | "Closed" | "Pending inspection" | "Awaiting update";
 const FIELD_STATE_STYLE: Record<FieldState, { icon: string; bg: string; dark: boolean }> = {
   "Open": { icon: "✔", bg: "#1F6B3A", dark: true },
   "Closed": { icon: "✖", bg: "#9B1C1C", dark: true },
+  "Delayed": { icon: "⏳", bg: GOLD_BRIGHT, dark: false },
   "Pending inspection": { icon: "⏳", bg: GOLD_BRIGHT, dark: false },
   "Awaiting update": { icon: "?", bg: "#4A5468", dark: true },
 };
@@ -1068,9 +1072,10 @@ const SPONSORS_ALL: { name: string; url: string }[] = [
 /* SHOW_HOME_FIELD_STATUS now lives in src/config.ts (one-line switch for spring). */
 
 function FieldStatusStrip({ go }: { go: (t: TabId) => void }) {
+  const {rows: fieldRows,stamp} = usePreviewFields();
   const phone = useNarrow(600);
-  const dot: Record<FieldState, string> = { "Open": "#2ECC71", "Closed": "#E74C3C", "Pending inspection": "#F2C14E", "Awaiting update": "#9AA3B2" };
-  const word: Record<FieldState, string> = { "Open": "Open", "Closed": "Closed", "Pending inspection": "Pending", "Awaiting update": "Awaiting update" };
+  const dot: Record<FieldState, string> = { "Delayed": "#F2C14E", "Open": "#2ECC71", "Closed": "#E74C3C", "Pending inspection": "#F2C14E", "Awaiting update": "#9AA3B2" };
+  const word: Record<FieldState, string> = { "Delayed": "Delayed", "Open": "Open", "Closed": "Closed", "Pending inspection": "Pending", "Awaiting update": "Awaiting update" };
   return (
     <div role="region" aria-label="Field status (demo)" style={{ ...paint(SAGE), borderBottom: "1px solid #CFE3CD" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: phone ? "8px 12px" : "8px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: phone ? 8 : 16, boxSizing: "border-box" }}>
@@ -1079,14 +1084,14 @@ function FieldStatusStrip({ go }: { go: (t: TabId) => void }) {
           <SampleTag text="Demo" />
         </span>
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: phone ? "repeat(2, minmax(0, 1fr))" : "repeat(4, auto)", gap: phone ? "4px 10px" : "0 18px", flex: phone ? "1 1 100%" : "0 1 auto" }}>
-          {SAMPLE_FIELD_STATUS.map((f) => (
+          {fieldRows.map((f) => (
             <li key={f.name} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: phone ? 12.5 : 13.5, minWidth: 0 }}>
               <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 999, background: dot[f.state], border: "1px solid rgba(16,35,68,0.35)", flex: "0 0 auto" }} />
               <span><strong>{f.name}</strong>: {word[f.state]}</span>
             </li>
           ))}
         </ul>
-        <span style={{ fontSize: 12.5 }}>Updated 3:42 PM Eastern (sample)</span>
+        <span style={{ fontSize: 12.5 }}>{stamp}</span>
         <a className="ebll-gold" href={pageUrl("fields")} onClick={e => followLink(e, () => go("fields"))} style={{ ...LINK_BTN, fontSize: 13.5 }}>View Fields <span aria-hidden="true" className="ebll-arrow">→</span></a>
       </div>
     </div>
@@ -1125,7 +1130,7 @@ function Home({ go }: { go: (t: TabId) => void }) {
   const narrow = useNarrow(900);
   const phone = useNarrow(600);
   const live = useNews(false);
-  const news: AnnPost[] = live ?? [...ANNOUNCEMENTS].sort((a, b) => b.ts - a.ts);
+  const news = usePreviewNews(live ?? [...ANNOUNCEMENTS].sort((a, b) => b.ts - a.ts));
   const heroBtn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: phone ? "13px 18px" : "15px 24px", borderRadius: 10, fontSize: phone ? 16 : 17, fontWeight: 700, textDecoration: "none", cursor: "pointer", whiteSpace: "nowrap", ...(phone ? { width: "100%", height: 52, padding: "0 18px", boxSizing: "border-box" as const } : {}) };
   const mask = narrow ? "linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%)" : "radial-gradient(ellipse 52% 56% at 52% 50%, #000 62%, rgba(0,0,0,0) 100%)";
   return (
@@ -1531,6 +1536,7 @@ function ParkingPin({ lot, open, onToggle, onClose }: { lot: ParkingLot; open: b
 }
 
 function Fields({ go }: { go: (t: TabId) => void }) {
+  const {rows: fieldRows,stamp} = usePreviewFields();
   const [openLot, setOpenLot] = useState<string | null>(null);
   const churchDir = "https://www.google.com/maps/dir/?api=1&destination=72+Church+St%2C+East+Bridgewater%2C+MA+02333&travelmode=driving";
   const backDir = "https://www.google.com/maps/dir/?api=1&destination=42.033252,-70.953438&travelmode=driving";
@@ -1556,7 +1562,7 @@ function Fields({ go }: { go: (t: TabId) => void }) {
           <span aria-hidden="true">·</span>
           <SampleTag text="SAMPLE DATA" />
           <span aria-hidden="true">·</span>
-          <span className="ebll-light" style={{ color: LIGHT }}>Updated today at 3:42 PM Eastern (sample)</span>
+          <span className="ebll-light" style={{ color: LIGHT }}>{stamp}</span>
         </div>
         <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
           <span>An open field does not guarantee a game is on.</span>
@@ -1568,8 +1574,8 @@ function Fields({ go }: { go: (t: TabId) => void }) {
           <div key={f.title} style={{ ...card, borderTop: `4px solid ${GOLD}`, display: "flex", flexDirection: "column" }}>
             <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 800, fontSize: 20 }}>{f.title}</div>
             {(() => {
-              const st: FieldState = SAMPLE_FIELD_STATUS.find((s) => s.name === f.title)?.state ?? "Awaiting update";
-              const dot: Record<FieldState, string> = { "Open": "#2ECC71", "Closed": "#E74C3C", "Pending inspection": "#F2C14E", "Awaiting update": "#9AA3B2" };
+              const st: FieldState = fieldRows.find((s) => s.name === f.title)?.state ?? "Awaiting update";
+              const dot: Record<FieldState, string> = { "Delayed": "#F2C14E", "Open": "#2ECC71", "Closed": "#E74C3C", "Pending inspection": "#F2C14E", "Awaiting update": "#9AA3B2" };
               return (
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8, padding: "6px 10px", ...paint(SAGE), border: "1px solid #CFE3CD", borderRadius: 8, fontSize: 14, fontWeight: 700 }}>
                   <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", background: dot[st], border: "1px solid rgba(16,35,68,0.35)", display: "inline-block", flex: "0 0 auto" }} />
@@ -2283,7 +2289,74 @@ function AskEBLL() {
   );
 }
 
+// Preview-only. The isolated frame sends approved public copy, never reviewer or audience details.
+const previewHost = ["ebll-website.netlify.app", "localhost", "127.0.0.1"].includes(location.hostname);
+const centerPath = "/communications";
+const isCenter = () => previewHost && location.pathname.replace(/\/$/, "") === centerPath;
+type Simulation = { title: string; body: string; banner: string; fields: number[]; at: number; until: number };
+const Sim = createContext<Simulation | null | undefined>(undefined);
+function validSimulation(u: any): u is Simulation {
+  return u && typeof u.title === "string" && u.title.trim().length > 0 && u.title.length <= 160 &&
+    typeof u.body === "string" && u.body.length <= 2600 && typeof u.banner === "string" && u.banner.length <= 160 &&
+    Array.isArray(u.fields) && u.fields.length === 4 && u.fields.every((v: number) => [0,1,2,3].includes(v)) &&
+    Number.isFinite(u.at) && Number.isFinite(u.until) && u.at <= Date.now() && u.until > Date.now() && u.until <= Date.now()+7*86400000;
+}
+const eastern = (ts: number) => new Date(ts).toLocaleString("en-US", {timeZone:"America/New_York", month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+function usePreviewNews(items: AnnPost[]): AnnPost[] {
+  const u = useContext(Sim);
+  if (!u) return items;
+  const fieldChange = u.fields.some(Boolean);
+  const entry: AnnPost = {title:u.title,body:u.body,ts:u.at,date:eastern(u.at),sample:true,src:"Communications demo",long:u.body.length>260,topic:fieldChange?"rainouts":"volunteers"};
+  return [entry, ...items.filter(p => !fieldChange || !p.sample || p.topic !== "rainouts")];
+}
+function usePreviewFields() {
+  const u = useContext(Sim);
+  const states: FieldState[] = ["Awaiting update","Closed","Open","Delayed"];
+  return { rows: u === undefined ? SAMPLE_FIELD_STATUS : SAMPLE_FIELD_STATUS.map((f,i)=>({...f,state:states[u?.fields[i] ?? 0]})),
+    stamp: u === undefined ? "Updated at 3:42 PM Eastern (sample)" : u?.fields.some(Boolean) ? "Demo • " + eastern(u.at) : "No field updates in this demo" };
+}
 export default function App() {
+  const [center,setCenter] = useState(isCenter);
+  const [started,setStarted] = useState(isCenter);
+  const [update,setUpdate] = useState<Simulation|null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  function switchView(show:boolean) {
+    history.pushState(null,"",show ? centerPath : "/");
+    setStarted(true);
+    setCenter(show);
+    window.scrollTo(0,0);
+  }
+  useEffect(()=>{
+    if (!previewHost) return;
+    const restore = () => { if (isCenter()) setStarted(true); setCenter(isCenter()); };
+    const receive = (e:MessageEvent) => {
+      if (!frame.current || e.source !== frame.current.contentWindow || e.origin !== "null") return;
+      if (e.data?.type === "ebll-home" && isCenter()) switchView(false);
+      if (e.data?.type === "ebll-simulation") setUpdate(validSimulation(e.data.update) ? e.data.update : null);
+    };
+    window.addEventListener("message",receive);
+    window.addEventListener("popstate",restore);
+    return ()=>{window.removeEventListener("message",receive);window.removeEventListener("popstate",restore)};
+  },[]);
+  useLayoutEffect(()=>{if (center) document.title="Communications Center | EBLL Board Preview"},[center]);
+  useEffect(()=>{
+    if (!update) return;
+    const clear = ()=>{if (Date.now() >= update.until) setUpdate(null)};
+    const id = window.setTimeout(clear,Math.max(0,update.until-Date.now())+10);
+    document.addEventListener("visibilitychange",clear);
+    return ()=>{clearTimeout(id);document.removeEventListener("visibilitychange",clear)};
+  },[update]);
+  return <>
+    {started && <div style={{display:center?"flex":"none",height:"100dvh",flexDirection:"column",background:"#102846"}}>
+      <button type="button" onClick={()=>switchView(false)} style={{alignSelf:"center",background:"transparent",border:0,padding:"10px 16px",fontWeight:700,color:"#ffda77",cursor:"pointer"}}>← View website preview</button>
+      <iframe ref={frame} title="EBLL Communications Center demo" sandbox="allow-scripts" srcDoc={centerHTML} style={{border:0,width:"100%",flex:1,minHeight:0}} />
+    </div>}
+    {!center && <Sim.Provider value={started ? update : undefined}><LeagueSite openCenter={()=>switchView(true)} /></Sim.Provider>}
+  </>;
+}
+
+function LeagueSite({openCenter}:{openCenter:()=>void}) {
+  const demo = useContext(Sim);
   const theme = useGrokTheme();
   const narrow = useNarrow();
   const [alertOn, setAlertOn] = useState(false);
@@ -2325,26 +2398,27 @@ export default function App() {
     <div className="ebll-site" style={{ fontFamily: "Inter, 'Source Sans 3', " + theme.font.family, ...paint(PAGE_BG), color: "#FFFFFF", minHeight: "100vh" }}>
       <style>{FORCE_LIGHT_CSS}</style>
       <div className="ebll-on-gold" style={{ background: GOLD, color: NAVY, textAlign: "center", fontWeight: 700, fontSize: 13, padding: "6px 12px", letterSpacing: 0.3 }}>
-        Mockup: sample content for board review
-        <button type="button" aria-pressed={alertOn} onClick={() => setAlertOn(!alertOn)} style={{ marginLeft: 12, background: "transparent", border: "1px solid " + NAVY, borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: NAVY }}>{alertOn ? "Hide sample urgent alert" : "Preview sample urgent alert"}</button>
+        {demo ? "Simulated update • This tab only • Expires " + eastern(demo.until) : "Board preview • Sample content"}
+        {previewHost && <button type="button" onClick={openCenter} style={{margin:"3px 8px",padding:"7px 12px",borderRadius:7,background:NAVY,color:"white",border:0,cursor:"pointer",fontWeight:700}}>{demo === undefined ? "Communications Center demo →" : "← Back to Communications Center"}</button>}
+        {demo === undefined && <button type="button" aria-pressed={alertOn} onClick={() => setAlertOn(!alertOn)} style={{ marginLeft: 12, background: "transparent", border: "1px solid " + NAVY, borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: NAVY }}>{alertOn ? "Hide sample urgent alert" : "Preview sample urgent alert"}</button>}
       </div>
       <header style={{ ...paint(CARD_BG), borderBottom: "3px solid " + GOLD, boxShadow: "0 2px 12px rgba(16,35,68,0.07)", position: "relative", zIndex: 40 }}>
         <NavBar tab={tab} go={nav} />
       </header>
 
-      {alertOn && (
+      {(demo?.banner || alertOn) && (
         <div role="alert" className="ebll-on-dark" style={{ ...paint("#9B1C1C"), borderBottom: "3px solid " + GOLD_BRIGHT }}>
           <div style={{ maxWidth: 1120, margin: "0 auto", padding: "10px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
             <span aria-hidden="true" style={{ fontSize: 18 }}>⚠</span>
             <strong>URGENT ALERT</strong>
             <SampleTag text="Sample" />
-            <span style={{ flex: "1 1 240px", fontSize: 14 }}>Sample alert text. A board-approved urgent notice would appear here, with an expiry time. This banner is hidden when there is no active alert.</span>
-            <button type="button" aria-label="Dismiss sample alert" onClick={() => setAlertOn(false)} style={{ background: "transparent", border: "1px solid #FFFFFF", borderRadius: 6, color: "#FFFFFF", padding: "4px 10px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Dismiss ✕</button>
+            <span style={{ flex: "1 1 240px", fontSize: 14, overflowWrap:"anywhere" }}>{demo?.banner || "Sample alert text. A board-approved urgent notice would appear here, with an expiry time. This banner is hidden when there is no active alert."}</span>
+            {!demo && <button type="button" aria-label="Dismiss sample alert" onClick={() => setAlertOn(false)} style={{ background: "transparent", border: "1px solid #FFFFFF", borderRadius: 6, color: "#FFFFFF", padding: "4px 10px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Dismiss ✕</button>}
           </div>
         </div>
       )}
 
-      {tab === "home" && SHOW_HOME_FIELD_STATUS && <FieldStatusStrip go={setTab} />}
+      {tab === "home" && (SHOW_HOME_FIELD_STATUS || demo?.fields.some(Boolean)) && <FieldStatusStrip go={setTab} />}
 
       <main id="ebll-main" tabIndex={-1} style={{ outline: "none", maxWidth: 1180, margin: "0 auto", padding: narrow ? "16px 12px 84px" : "24px 16px 110px", ...paint(PAGE_BG), color: "#FFFFFF" }}>
         {!tab && <section><Heading>Page not found</Heading><p>This link may have changed. <a href="/" onClick={e => followLink(e, () => nav("home"))}>Return to the EBLL homepage</a></p></section>}
