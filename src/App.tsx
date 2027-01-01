@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type CSSProperties, type ChangeEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useState, useEffect, useRef, type CSSProperties, type ChangeEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Image, Floating, useGrokTheme } from "./canvas-compat";
 import { SHOW_HOME_FIELD_STATUS } from "./config";
 import { useNews } from "./news";
@@ -16,6 +16,9 @@ const HEX = { navy: "#102344", navyDark: "#0B1A33", gold: "#F5BF36", goldDark: "
 /* Visual redesign (Dec 13, 2026): Roboto Slab for headings, Inter for body, loaded from Google Fonts.
    If the host blocks external fonts, the fallback stacks below (Rockwell/Georgia and the system sans) are used instead. */
 const FORCE_LIGHT_CSS = [
+  "body:has(#nl-badge-frame) .ebll-site footer { padding-bottom: 142px !important; }",
+  "body:has(#nl-badge-frame) .ebll-site [data-floating=bottom] { bottom: calc(68px + env(safe-area-inset-bottom)) !important; }",
+  ".ebll-site a.ebll-menuitem { box-sizing: border-box; }",
   "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@600;700;800&display=swap');",
   ".ebll-site {",
   "  --ebll-ivory: #FCF9F2;",
@@ -87,6 +90,53 @@ const SC_LOGIN_URL = "https://clubs.bluesombrero.com/Default.aspx?tabid=971844&i
 const SC_NOTE = "Registration and payments are handled securely by Sports Connect, our league's registration system.";
 
 type TabId = "home" | "calendar" | "fields" | "parents" | "safety" | "resources" | "coaches" | "board" | "sponsors" | "apparel" | "contact" | "conduct" | "bylaws" | "divisions" | "financial" | "allstars" | "weather" | "volunteerRoles" | "becomeSponsor" | "donate" | "announcements" | "startHere" | "events";
+
+// The Netlify SPA fallback serves these paths on a fresh request.
+const pagePaths: Record<TabId, string> = {
+  "home": "/",
+  "calendar": "/calendar",
+  "fields": "/fields",
+  "parents": "/parents",
+  "safety": "/safety",
+  "resources": "/resources",
+  "coaches": "/coaches",
+  "board": "/board",
+  "sponsors": "/sponsors",
+  "apparel": "/shop",
+  "contact": "/contact",
+  "conduct": "/code-of-conduct",
+  "bylaws": "/bylaws",
+  "divisions": "/divisions",
+  "financial": "/financial-help",
+  "allstars": "/all-stars",
+  "weather": "/weather",
+  "volunteerRoles": "/volunteer-roles",
+  "becomeSponsor": "/become-a-sponsor",
+  "donate": "/donate",
+  "announcements": "/announcements",
+  "startHere": "/start-here",
+  "events": "/events"
+};
+const pageByPath = new Map((Object.keys(pagePaths) as TabId[]).map(key => [pagePaths[key], key] as const));
+pageByPath.set("/schedule", "calendar");
+pageByPath.set("/news", "announcements");
+
+function pageUrl(tab: TabId, anchor?: string) {
+  return pagePaths[tab] + (anchor ? "#" + encodeURIComponent(anchor) : "");
+}
+
+function readRoute() {
+  const path = window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  return { tab: pageByPath.get(path), anchor: window.location.hash.slice(1) };
+}
+
+// Leave new tabs, modifier clicks and context-menu actions to the browser.
+function followLink(event: React.MouseEvent<HTMLAnchorElement>, navigate: () => void) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate();
+}
+
 
 function useNarrow(bp = 900): boolean {
   const [n, setN] = useState<boolean>(typeof window !== "undefined" ? window.innerWidth < bp : false);
@@ -162,9 +212,11 @@ function FacebookIcon({ size = 30, gray = false }: { size?: number; gray?: boole
   );
 }
 
-function NavBar({ tab, go }: { tab: TabId; go: (t: TabId, anchor?: string) => void }) {
+function NavBar({ tab, go }: { tab: TabId | undefined; go: (t: TabId, anchor?: string) => void }) {
+  const hoverOnly = useRef<string | null>(null);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); setOpenGroup(null); }, [tab]);
   /* Header layout follows the width of the header itself (ResizeObserver), not the browser window,
      so it stays correct when the canvas or page sits in a pane narrower than the window.
      The full nav row is shown only while it fits; otherwise the Menu button is used.
@@ -197,7 +249,10 @@ function NavBar({ tab, go }: { tab: TabId; go: (t: TabId, anchor?: string) => vo
       if (el && e.target instanceof Node && !el.contains(e.target)) { setOpenGroup(null); setMenuOpen(false); }
     };
     const onKey = (e: Event) => {
-      if ((e as unknown as { key?: string }).key === "Escape") { setOpenGroup(null); setMenuOpen(false); }
+      if ((e as globalThis.KeyboardEvent).key === "Escape") {
+        ref.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+        setOpenGroup(null); setMenuOpen(false);
+      }
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -209,7 +264,7 @@ function NavBar({ tab, go }: { tab: TabId; go: (t: TabId, anchor?: string) => vo
 
   const pick = (t: TabId, anchor?: string) => { go(t, anchor); setOpenGroup(null); setMenuOpen(false); };
   const isActive = (g: NavGroup) => (g.tab ? g.tab === tab : (g.items || []).some((i) => i.tab === tab));
-  const topBtn = (active: boolean): CSSProperties => ({ background: "transparent", border: "none", borderBottom: "3px solid " + (active ? GOLD : "transparent"), borderRadius: 0, padding: "8px 3px 5px", fontWeight: 700, fontSize: 14, cursor: "pointer", whiteSpace: "nowrap" });
+  const topBtn = (active: boolean): CSSProperties => ({ textDecoration: "none", background: "transparent", border: "none", borderBottom: "3px solid " + (active ? GOLD : "transparent"), borderRadius: 0, padding: "8px 3px 5px", fontWeight: 700, fontSize: 14, cursor: "pointer", whiteSpace: "nowrap" });
   const itemBtn: CSSProperties = { display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", borderLeft: "3px solid transparent", padding: "10px 14px", fontSize: 15, fontWeight: 600, cursor: "pointer", borderRadius: 8 };
   /* Login and Register share the same size, font and height. */
   const pillBase: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 34, borderRadius: 8, padding: phone ? "0 11px" : "0 10px", fontWeight: 700, fontSize: 14, fontFamily: "inherit", textDecoration: "none", whiteSpace: "nowrap", lineHeight: 1 };
@@ -222,18 +277,18 @@ function NavBar({ tab, go }: { tab: TabId; go: (t: TabId, anchor?: string) => vo
   /* Dec 13: wordmark text removed from the header (Bryan) to give the nav room; the logo alone links Home. */
   const logoSize = phone ? 44 : compact ? 52 : 60;
   const brand = (
-    <button type="button" onClick={() => pick("home")} aria-label="East Bridgewater Little League" title="East Bridgewater Little League (Home)" style={{ display: "flex", alignItems: "center", background: "transparent", border: "none", cursor: "pointer", padding: 0, minWidth: 0, flex: "0 0 auto", whiteSpace: "nowrap" }}>
+    <a href={pageUrl("home")} onClick={e => followLink(e, () => pick("home"))} aria-label="East Bridgewater Little League" title="East Bridgewater Little League (Home)" style={{ display: "flex", alignItems: "center", background: "transparent", border: "none", cursor: "pointer", padding: 0, minWidth: 0, flex: "0 0 auto", whiteSpace: "nowrap" }}>
       <span className="ebll-logo-round" style={{ width: logoSize, height: logoSize, flex: "0 0 auto", display: "block", borderRadius: "50%", overflow: "hidden", clipPath: "circle(50% at 50% 50%)" }}>
         <Image src="/images/ebll-logo.png" alt="" width={logoSize} ratio="1/1" />
       </span>
-    </button>
+    </a>
   );
   const menuButton = (
     <button type="button" aria-expanded={menuOpen} aria-label={menuOpen ? "Close site menu" : "Open site menu"} onClick={() => setMenuOpen(!menuOpen)} className="ebll-gold" style={{ ...paint(CARD_BG), border: "2px solid " + NAVY, borderRadius: 8, padding: phone ? "6px 10px" : "8px 12px", fontWeight: 800, fontSize: 14, cursor: "pointer", textDecoration: "none", whiteSpace: "nowrap" }}>{menuOpen ? "✕ Close" : "☰ Menu"}</button>
   );
 
   return (
-    <div ref={ref} style={{ width: "100%", maxWidth: 1240, margin: "0 auto", padding: phone ? "8px 12px" : "8px 12px", display: "flex", flexWrap: "nowrap", alignItems: "center", justifyContent: compact ? "space-between" : undefined, gap: 8, position: "relative", boxSizing: "border-box" }}>
+    <div ref={ref} onBlur={e => { if (e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) { setOpenGroup(null); setMenuOpen(false); } }} style={{ width: "100%", maxWidth: 1240, margin: "0 auto", padding: phone ? "8px 12px" : "8px 12px", display: "flex", flexWrap: "nowrap", alignItems: "center", justifyContent: compact ? "space-between" : undefined, gap: 8, position: "relative", boxSizing: "border-box" }}>
       {/* Hidden measuring copy of the full desktop row: its width is the space the full nav needs. */}
       <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
       <div ref={(m: HTMLDivElement | null) => { if (m) { const wdt = Math.ceil(m.getBoundingClientRect().width) + 2; setNeedFull((prev) => (prev === wdt ? prev : wdt)); } }} style={{ display: "flex", flexWrap: "nowrap", alignItems: "center", gap: 8, padding: "8px 12px", width: "max-content", boxSizing: "border-box" }}>
@@ -257,21 +312,25 @@ function NavBar({ tab, go }: { tab: TabId; go: (t: TabId, anchor?: string) => vo
              keeps the minimum (bunched) width, so the collapse point is unchanged. */
           <nav aria-label="Main" style={{ display: "flex", flex: "1 1 auto", minWidth: 0, flexWrap: "nowrap", justifyContent: "space-evenly", gap: 0, alignItems: "center", padding: "0 12px", boxSizing: "border-box" }}>
           {NAV.map((g) => g.tab ? (
-            <button key={g.label} type="button" onClick={() => pick(g.tab as TabId)} aria-current={isActive(g) ? "page" : undefined} className="ebll-navtop ebll-gold" style={topBtn(isActive(g))}>{g.label}</button>
+            <a key={g.label} href={pageUrl(g.tab as TabId)} onClick={e => followLink(e, () => pick(g.tab as TabId))} aria-current={isActive(g) ? "page" : undefined} className="ebll-navtop ebll-gold" style={topBtn(isActive(g))}>{g.label}</a>
           ) : (
             <div key={g.label} style={{ position: "relative" }}
-              onPointerEnter={(e: PointerEvent<HTMLDivElement>) => { if (e.pointerType === "mouse") setOpenGroup(g.label); }}
+              onPointerEnter={(e: PointerEvent<HTMLDivElement>) => { if (e.pointerType === "mouse") { hoverOnly.current = g.label; setOpenGroup(g.label); } }}
               onPointerLeave={(e: PointerEvent<HTMLDivElement>) => { if (e.pointerType === "mouse") setOpenGroup(null); }}>
-              <button type="button" aria-haspopup="true" aria-expanded={openGroup === g.label} onClick={() => setOpenGroup(openGroup === g.label ? null : g.label)} className="ebll-navtop ebll-gold" style={topBtn(isActive(g))}>
+              <button type="button" aria-expanded={openGroup === g.label} onClick={e => {
+                const hovered = e.detail > 0 && hoverOnly.current === g.label;
+                hoverOnly.current = null;
+                setOpenGroup(openGroup === g.label && !hovered ? null : g.label);
+              }} className="ebll-navtop ebll-gold" style={topBtn(isActive(g))}>
                 {g.label} <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 10 10" style={{ display: "inline-block", verticalAlign: "middle", marginLeft: 2 }}><path d="M2 3.5 L5 6.5 L8 3.5" stroke={HEX.navy} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               {openGroup === g.label && (
-                <div role="menu" className="ebll-drop" style={{ position: "absolute", top: "100%", left: 0, minWidth: 230, paddingTop: 8, zIndex: 60 }}>
+                <div className="ebll-drop" style={{ position: "absolute", top: "100%", left: 0, minWidth: 230, paddingTop: 8, zIndex: 60 }}>
                   <div style={{ ...paint(CARD_BG), border: "1px solid " + LINE, borderTop: "3px solid " + GOLD, borderRadius: 12, padding: 6, boxShadow: "0 14px 30px rgba(16,35,68,0.14)" }}>
                     {(g.items || []).map((it) => {
                       const cur = it.tab === tab && !it.anchor;
                       return (
-                        <button key={it.label} role="menuitem" type="button" onClick={() => pick(it.tab, it.anchor)} className="ebll-menuitem ebll-gold" style={{ ...itemBtn, textDecoration: "none", ...(cur ? { borderLeft: "3px solid " + GOLD, fontWeight: 800 } : {}) }}>{it.label}</button>
+                        <a key={it.label} href={pageUrl(it.tab, it.anchor)} onClick={e => followLink(e, () => pick(it.tab, it.anchor))} className="ebll-menuitem ebll-gold" style={{ ...itemBtn, textDecoration: "none", ...(cur ? { borderLeft: "3px solid " + GOLD, fontWeight: 800 } : {}) }}>{it.label}</a>
                       );
                     })}
                   </div>
@@ -295,14 +354,14 @@ function NavBar({ tab, go }: { tab: TabId; go: (t: TabId, anchor?: string) => vo
           {NAV.map((g) => (
             <div key={g.label} style={{ borderBottom: "1px solid " + LINE, padding: "4px 0" }}>
               {g.tab ? (
-                <button type="button" onClick={() => pick(g.tab as TabId)} aria-current={g.tab === tab ? "page" : undefined} className="ebll-menuitem ebll-gold" style={{ ...itemBtn, fontWeight: 800, textDecoration: "none", ...(g.tab === tab ? { borderLeft: "3px solid " + GOLD } : {}) }}>{g.label}</button>
+                <a href={pageUrl(g.tab as TabId)} onClick={e => followLink(e, () => pick(g.tab as TabId))} aria-current={g.tab === tab ? "page" : undefined} className="ebll-menuitem ebll-gold" style={{ ...itemBtn, fontWeight: 800, textDecoration: "none", ...(g.tab === tab ? { borderLeft: "3px solid " + GOLD } : {}) }}>{g.label}</a>
               ) : (
                 <>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 12, letterSpacing: 1, textTransform: "uppercase", padding: "8px 14px 2px" }}><Diamond size={7} />{g.label}</div>
                   {(g.items || []).map((it) => {
                     const cur = it.tab === tab && !it.anchor;
                     return (
-                      <button key={it.label} type="button" onClick={() => pick(it.tab, it.anchor)} aria-current={cur ? "page" : undefined} className="ebll-menuitem ebll-gold" style={{ ...itemBtn, paddingLeft: 26, textDecoration: "none", ...(cur ? { borderLeft: "3px solid " + GOLD, fontWeight: 800 } : {}) }}>{it.label}</button>
+                      <a key={it.label} href={pageUrl(it.tab, it.anchor)} onClick={e => followLink(e, () => pick(it.tab, it.anchor))} aria-current={cur ? "page" : undefined} className="ebll-menuitem ebll-gold" style={{ ...itemBtn, paddingLeft: 26, textDecoration: "none", ...(cur ? { borderLeft: "3px solid " + GOLD, fontWeight: 800 } : {}) }}>{it.label}</a>
                     );
                   })}
                 </>
@@ -370,7 +429,7 @@ function StitchDivider() {
 function Heading({ children }: { children: string }) {
   return (
     <div style={{ marginBottom: 18 }}>
-      <h2 className="ebll-gold" style={{ margin: 0, color: GOLD_BRIGHT, fontSize: 30, lineHeight: 1.15, fontWeight: 700 }}>{children}</h2>
+      <h1 className="ebll-gold" style={{ margin: 0, color: GOLD_BRIGHT, fontSize: 30, lineHeight: 1.15, fontWeight: 700 }}>{children}</h1>
       <BrushUnderline width={104} />
     </div>
   );
@@ -920,7 +979,7 @@ function Announcements({ go }: { go: (t: TabId) => void }) {
       </div>
       <div style={{ marginTop: 12 }}>
         <a className="ebll-gold" href={FB_URL} target="_blank" rel="noopener noreferrer" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15 }}>Also on our Facebook page ↗</a>
-        <button className="ebll-gold" type="button" onClick={() => go("events")} style={{ marginLeft: 16, background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Upcoming events →</button>
+        <a className="ebll-gold" href={pageUrl("events")} onClick={e => followLink(e, () => go("events"))} style={{ marginLeft: 16, background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Upcoming events →</a>
       </div>
     </div>
   );
@@ -1028,7 +1087,7 @@ function FieldStatusStrip({ go }: { go: (t: TabId) => void }) {
           ))}
         </ul>
         <span style={{ fontSize: 12.5 }}>Updated 3:42 PM Eastern (sample)</span>
-        <button className="ebll-gold" type="button" onClick={() => go("fields")} style={{ ...LINK_BTN, fontSize: 13.5 }}>View Fields <span aria-hidden="true" className="ebll-arrow">→</span></button>
+        <a className="ebll-gold" href={pageUrl("fields")} onClick={e => followLink(e, () => go("fields"))} style={{ ...LINK_BTN, fontSize: 13.5 }}>View Fields <span aria-hidden="true" className="ebll-arrow">→</span></a>
       </div>
     </div>
   );
@@ -1080,7 +1139,7 @@ function Home({ go }: { go: (t: TabId) => void }) {
           <p className="ebll-gold" style={{ margin: phone ? "14px 0 8px" : "18px 0 8px", fontSize: phone ? 18 : 21, lineHeight: 1.42, fontWeight: 600, maxWidth: 560 }}>Where friendships are made, confidence grows, and a lifelong love of the game begins.</p>
           <div style={{ display: "flex", flexDirection: phone ? "column" : "row", flexWrap: "wrap", gap: 12, alignItems: phone ? "stretch" : "center" }}>
             <a className="ebll-on-gold ebll-btn" href={SC_REGISTER_URL} target="_blank" rel="noopener noreferrer" aria-label={REGISTER_LABEL + " (Sports Connect, opens in a new tab)"} style={{ ...heroBtn, ...paint(GOLD), border: "2px solid " + GOLD, boxShadow: "0 4px 12px rgba(245,191,54,0.35)" }}>{REGISTER_LABEL} <span aria-hidden="true" className="ebll-arrow">↗</span></a>
-            <button className="ebll-gold ebll-btn" type="button" onClick={() => go("calendar")} style={{ ...heroBtn, ...paint(CARD_BG), border: "2px solid " + NAVY }}>View Schedule <span aria-hidden="true" className="ebll-arrow">→</span></button>
+            <a className="ebll-gold ebll-btn" href={pageUrl("calendar")} onClick={e => followLink(e, () => go("calendar"))} style={{ ...heroBtn, ...paint(CARD_BG), border: "2px solid " + NAVY }}>View Schedule <span aria-hidden="true" className="ebll-arrow">→</span></a>
           </div>
         </div>
         {HERO_PHOTO ? (
@@ -1099,8 +1158,8 @@ function Home({ go }: { go: (t: TabId) => void }) {
 
       <div style={{ marginTop: narrow ? 4 : 0, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 13.5 }}>
         <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 6, ...paint(SAGE), border: "1px solid #CFE3CD", borderRadius: 999, padding: "6px 14px" }}>
-          <span>Field status: <button className="ebll-gold" type="button" onClick={() => go("fields")} style={{ ...LINK_BTN, fontSize: 13.5 }}>see the Fields page</button> ·</span>
-          <button className="ebll-gold" type="button" onClick={() => go("weather")} style={{ ...LINK_BTN, fontSize: 13.5 }}>Weather & rainout policy</button>
+          <span>Field status: <a className="ebll-gold" href={pageUrl("fields")} onClick={e => followLink(e, () => go("fields"))} style={{ ...LINK_BTN, fontSize: 13.5 }}>see the Fields page</a> ·</span>
+          <a className="ebll-gold" href={pageUrl("weather")} onClick={e => followLink(e, () => go("weather"))} style={{ ...LINK_BTN, fontSize: 13.5 }}>Weather & rainout policy</a>
         </span>
       </div>
 
@@ -1114,7 +1173,7 @@ function Home({ go }: { go: (t: TabId) => void }) {
             {news.slice(1, 3).map((p) => <NewsCard key={p.title} p={p} variant="row" />)}
           </div>
           <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 18, alignItems: "center" }}>
-            <button className="ebll-gold" type="button" onClick={() => go("announcements")} style={{ ...LINK_BTN, fontSize: 15 }}>View All News <span aria-hidden="true" className="ebll-arrow">→</span></button>
+            <a className="ebll-gold" href={pageUrl("announcements")} onClick={e => followLink(e, () => go("announcements"))} style={{ ...LINK_BTN, fontSize: 15 }}>View All News <span aria-hidden="true" className="ebll-arrow">→</span></a>
             <a className="ebll-gold" href={FB_URL} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, fontSize: 14 }}>Also on Facebook <span aria-hidden="true" className="ebll-arrow">↗</span></a>
           </div>
           <div style={{ marginTop: 14, padding: "10px 14px", ...paint(CARD_BG), border: "1px solid " + LINE, borderLeft: "4px solid " + GOLD, borderRadius: 10, fontSize: 14 }}>
@@ -1131,14 +1190,14 @@ function Home({ go }: { go: (t: TabId) => void }) {
                 <div style={{ minWidth: 0 }}>
                   <h3 style={{ fontSize: 16.5, lineHeight: 1.3, margin: "2px 0 4px", fontWeight: 700 }}>{e.title}</h3>
                   <div style={{ fontSize: 13.5, lineHeight: 1.45 }}>{e.where}</div>
-                  {e.volunteer && <button className="ebll-gold" type="button" onClick={() => go("volunteerRoles")} style={{ ...LINK_BTN, fontSize: 13.5, marginTop: 6 }}>Volunteer <span aria-hidden="true" className="ebll-arrow">→</span></button>}
+                  {e.volunteer && <a className="ebll-gold" href={pageUrl("volunteerRoles")} onClick={e => followLink(e, () => go("volunteerRoles"))} style={{ ...LINK_BTN, fontSize: 13.5, marginTop: 6 }}>Volunteer <span aria-hidden="true" className="ebll-arrow">→</span></a>}
                 </div>
               </li>
             ))}
           </ol>
           <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 18 }}>
-            <button className="ebll-gold" type="button" onClick={() => go("calendar")} style={{ ...LINK_BTN, fontSize: 15 }}>View Full Calendar <span aria-hidden="true" className="ebll-arrow">→</span></button>
-            <button className="ebll-gold" type="button" onClick={() => go("events")} style={{ ...LINK_BTN, fontSize: 15 }}>All events</button>
+            <a className="ebll-gold" href={pageUrl("calendar")} onClick={e => followLink(e, () => go("calendar"))} style={{ ...LINK_BTN, fontSize: 15 }}>View Full Calendar <span aria-hidden="true" className="ebll-arrow">→</span></a>
+            <a className="ebll-gold" href={pageUrl("events")} onClick={e => followLink(e, () => go("events"))} style={{ ...LINK_BTN, fontSize: 15 }}>All events</a>
           </div>
         </section>
       </div>
@@ -1209,7 +1268,7 @@ function Events({ go }: { go: (t: TabId) => void }) {
               <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
                 <span className="ebll-light" style={{ color: LIGHT, fontSize: 14, border: "1px dashed " + GOLD, borderRadius: 8, padding: "4px 10px" }}>📅 Add to calendar (coming soon)</span>
                 {e.volunteer && (
-                  <button className="ebll-gold" type="button" onClick={() => go("volunteerRoles")} style={linkBtn}>Volunteer sign-up → Volunteer Roles</button>
+                  <a className="ebll-gold" href={pageUrl("volunteerRoles")} onClick={e => followLink(e, () => go("volunteerRoles"))} style={linkBtn}>Volunteer sign-up → Volunteer Roles</a>
                 )}
               </div>
             </div>
@@ -1322,7 +1381,7 @@ function Calendar({ go }: { go: (t: TabId) => void }) {
       </div>
       <div style={{ marginTop: 12, fontSize: 14 }}>
         <span className="ebll-light" style={{ color: LIGHT }}>League events like Opening Day, Picture Day, and the Holiday Parade: </span>
-        <button className="ebll-gold" type="button" onClick={() => go("events")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>See Events →</button>
+        <a className="ebll-gold" href={pageUrl("events")} onClick={e => followLink(e, () => go("events"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>See Events →</a>
       </div>
     </div>
   );
@@ -1358,7 +1417,7 @@ function Parents({ go }: { go: (t: TabId) => void }) {
           <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 17 }}>Fees</div>
           <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>Registration fees, sibling discounts, and financial help.</div>
           <div style={{ marginTop: 10 }}><SampleTag text="TBD by board" /></div>
-          <button className="ebll-gold" type="button" onClick={() => go("financial")} style={{ marginTop: 10, background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Financial help →</button>
+          <a className="ebll-gold" href={pageUrl("financial")} onClick={e => followLink(e, () => go("financial"))} style={{ marginTop: 10, background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Financial help →</a>
         </div>
         <div style={{ ...card, borderTop: "4px solid " + GOLD }}>
           <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 17 }}>Registration</div>
@@ -1395,7 +1454,7 @@ function Parents({ go }: { go: (t: TabId) => void }) {
         />
       </div>
 
-      <h3 id="ebll-faq" className="ebll-gold" style={{ color: GOLD_BRIGHT, fontSize: 20, margin: "0 0 10px", scrollMarginTop: 16 }}>Parents FAQ</h3>
+      <h3 tabIndex={-1} id="ebll-faq" className="ebll-gold" style={{ color: GOLD_BRIGHT, fontSize: 20, margin: "0 0 10px", scrollMarginTop: 16 }}>Parents FAQ</h3>
       <div style={{ border: "1px solid " + LINE, borderRadius: 12, overflow: "hidden" }}>
         {faqs.map((f, i) => (
           <div key={f.q} style={{ borderBottom: i < faqs.length - 1 ? "1px solid " + LINE : "none" }}>
@@ -1418,7 +1477,7 @@ function Parents({ go }: { go: (t: TabId) => void }) {
                 )}
                 {f.page && (
                   <div style={{ marginTop: 8 }}>
-                    <button className="ebll-gold" type="button" onClick={() => go(f.page ? f.page.tab : "home")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>{f.page.label} →</button>
+                    <a className="ebll-gold" href={pageUrl(f.page ? f.page.tab : "home")} onClick={e => followLink(e, () => go(f.page ? f.page.tab : "home"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>{f.page.label} →</a>
                   </div>
                 )}
               </div>
@@ -1427,7 +1486,7 @@ function Parents({ go }: { go: (t: TabId) => void }) {
         ))}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", marginTop: 12 }}>
-        <button className="ebll-gold" type="button" onClick={() => go("resources")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>See all Little League links on the Resources page →</button>
+        <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => go("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>See all Little League links on the Resources page →</a>
       </div>
       <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, marginTop: 10 }}>Rosters and team assignments stay in Sports Connect, where families log in to see their own team.</div>
     </div>
@@ -1501,7 +1560,7 @@ function Fields({ go }: { go: (t: TabId) => void }) {
         </div>
         <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
           <span>An open field does not guarantee a game is on.</span>
-          <button className="ebll-gold" type="button" onClick={() => go("weather")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Rainout & lightning policy →</button>
+          <a className="ebll-gold" href={pageUrl("weather")} onClick={e => followLink(e, () => go("weather"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Rainout & lightning policy →</a>
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
@@ -1616,7 +1675,7 @@ function CoachTrainingSection({ go }: { go: (t: TabId) => void }) {
               {r.link && <ExtLink href={r.link.url}>{r.link.label}</ExtLink>}
               {r.more && r.more.map((m) => <ExtLink key={m.url} href={m.url}>{m.label}</ExtLink>)}
               {r.page && (
-                <button className="ebll-gold" type="button" onClick={() => go("conduct")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>{r.page} →</button>
+                <a className="ebll-gold" href={pageUrl("conduct")} onClick={e => followLink(e, () => go("conduct"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>{r.page} →</a>
               )}
             </div>
           </div>
@@ -1628,7 +1687,7 @@ function CoachTrainingSection({ go }: { go: (t: TabId) => void }) {
       <LinkList items={pick("ruleChanges", "pitchRules", "pitchSmart")} />
       <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, marginTop: 10 }}>The rule changes page is renamed each year. EBLL's local rules and safety plan: TBD by board, shown here after login.</div>
       <div style={{ marginTop: 8 }}>
-        <button className="ebll-gold" type="button" onClick={() => go("resources")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>More coach links on the Resources page →</button>
+        <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => go("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>More coach links on the Resources page →</a>
       </div>
     </div>
   );
@@ -1778,7 +1837,7 @@ function Safety({ go }: { go: (t: TabId) => void }) {
         </div>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
-        <button className="ebll-gold" type="button" onClick={() => go("resources")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>See all Little League links on the Resources page →</button>
+        <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => go("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "underline", padding: 0 }}>See all Little League links on the Resources page →</a>
         <TextBtn label="Volunteer requirements →" onClick={() => go("volunteerRoles")} />
       </div>
     </div>
@@ -1803,9 +1862,9 @@ function Resources({ go }: { go: (t: TabId) => void }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16 }}>
         <SampleTag text="Links checked Dec 2026" />
         <Btn label="Register (Sports Connect)" href={SC_REGISTER_URL} kind="navy" />
-        <button className="ebll-gold" type="button" onClick={() => go("parents")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Back to Parents & FAQ</button>
-        <button className="ebll-gold" type="button" onClick={() => go("safety")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Safety</button>
-        <button className="ebll-gold" type="button" onClick={() => go("volunteerRoles")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Volunteer Roles</button>
+        <a className="ebll-gold" href={pageUrl("parents")} onClick={e => followLink(e, () => go("parents"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Back to Parents & FAQ</a>
+        <a className="ebll-gold" href={pageUrl("safety")} onClick={e => followLink(e, () => go("safety"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Safety</a>
+        <a className="ebll-gold" href={pageUrl("volunteerRoles")} onClick={e => followLink(e, () => go("volunteerRoles"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Volunteer Roles</a>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, alignItems: "start" }}>
         {groups.map((g) => (
@@ -2307,27 +2366,40 @@ export default function App() {
   const theme = useGrokTheme();
   const narrow = useNarrow();
   const [alertOn, setAlertOn] = useState(false);
-  const [tab, setTabState] = useState<TabId>("home");
-  const [navReq, setNavReq] = useState<{ anchor: string | null; n: number }>({ anchor: null, n: 0 });
-  const nav = (t: TabId, anchor?: string) => { setTabState(t); setNavReq((r) => ({ anchor: anchor ?? null, n: r.n + 1 })); };
+  const [route, setRoute] = useState(readRoute);
+  const { tab, anchor } = route;
+  const firstRoute = useRef(route);
+  const nav = (page: TabId, section?: string) => {
+    const url = pageUrl(page, section);
+    if (url !== location.pathname + location.search + location.hash) {
+      window.history.pushState(null, "", url);
+    }
+    setRoute(readRoute());
+  };
   const setTab = (t: TabId) => nav(t);
   useEffect(() => {
-    if (navReq.n === 0) return;
-    const id = navReq.anchor;
-    const t = setTimeout(() => {
-      try {
-        if (id) {
-          const el = document.getElementById(id);
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          window.scrollTo({ top: 0 });
-        }
-      } catch (e) {
-        // scrolling is best-effort inside the preview frame
-      }
-    }, 30);
-    return () => clearTimeout(t);
-  }, [navReq]);
+    const restore = () => setRoute(readRoute());
+    window.addEventListener("popstate", restore);
+    window.addEventListener("hashchange", restore);
+    return () => {
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("hashchange", restore);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const main = document.getElementById("ebll-main");
+    const heading = main?.querySelector("h1")?.textContent;
+    const league = "East Bridgewater Little League";
+    document.title = (tab === "home" ? league : (heading || "Page not found") + " | " + league) + " (Board Preview)";
+    const section = anchor && document.getElementById(anchor);
+    if (section && main?.contains(section)) {
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: "start" });
+    } else {
+      if (firstRoute.current !== route) main?.focus({ preventScroll: true });
+      if (firstRoute.current !== route) window.scrollTo(0, 0);
+    }
+  }, [route]);
   return (
     <div className="ebll-site" style={{ fontFamily: "Inter, 'Source Sans 3', " + theme.font.family, ...paint(PAGE_BG), color: "#FFFFFF", minHeight: "100vh" }}>
       <style>{FORCE_LIGHT_CSS}</style>
@@ -2353,7 +2425,8 @@ export default function App() {
 
       {tab === "home" && SHOW_HOME_FIELD_STATUS && <FieldStatusStrip go={setTab} />}
 
-      <main style={{ maxWidth: 1180, margin: "0 auto", padding: narrow ? "16px 12px 84px" : "24px 16px 110px", ...paint(PAGE_BG), color: "#FFFFFF" }}>
+      <main id="ebll-main" tabIndex={-1} style={{ outline: "none", maxWidth: 1180, margin: "0 auto", padding: narrow ? "16px 12px 84px" : "24px 16px 110px", ...paint(PAGE_BG), color: "#FFFFFF" }}>
+        {!tab && <section><Heading>Page not found</Heading><p>This link may have changed. <a href="/" onClick={e => followLink(e, () => nav("home"))}>Return to the EBLL homepage</a></p></section>}
         {tab === "home" && <Home go={setTab} />}
         {tab === "calendar" && <Calendar go={setTab} />}
         {tab === "events" && <Events go={setTab} />}
@@ -2387,12 +2460,12 @@ export default function App() {
           <a className="ebll-gold" href={FB_URL} target="_blank" rel="noopener noreferrer" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13 }}>EBLL on Facebook ↗</a>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center", marginTop: 6 }}>
-          <button className="ebll-gold" type="button" onClick={() => setTab("announcements")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Announcements</button>
-          <button className="ebll-gold" type="button" onClick={() => setTab("conduct")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Code of Conduct</button>
-          <button className="ebll-gold" type="button" onClick={() => setTab("donate")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Donate</button>
-          <button className="ebll-gold" type="button" onClick={() => setTab("sponsors")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Sponsors</button>
-          <button className="ebll-gold" type="button" onClick={() => setTab("resources")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Resources</button>
-          <button className="ebll-gold" type="button" onClick={() => setTab("apparel")} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>League Store</button>
+          <a className="ebll-gold" href={pageUrl("announcements")} onClick={e => followLink(e, () => setTab("announcements"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Announcements</a>
+          <a className="ebll-gold" href={pageUrl("conduct")} onClick={e => followLink(e, () => setTab("conduct"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Code of Conduct</a>
+          <a className="ebll-gold" href={pageUrl("donate")} onClick={e => followLink(e, () => setTab("donate"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Donate</a>
+          <a className="ebll-gold" href={pageUrl("sponsors")} onClick={e => followLink(e, () => setTab("sponsors"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Sponsors</a>
+          <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => setTab("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Resources</a>
+          <a className="ebll-gold" href={pageUrl("apparel")} onClick={e => followLink(e, () => setTab("apparel"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>League Store</a>
         </div>
         <div className="ebll-gold" style={{ color: GOLD_BRIGHT }}>Mockup for board review · sample content · not the live site</div>
       </footer>
