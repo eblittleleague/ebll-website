@@ -159,7 +159,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "safety", label: "Safety" },
   { id: "coaches", label: "Coaches' Corner" },
   { id: "board", label: "About / Board" },
-  { id: "sponsors", label: "Sponsors" },
+
   { id: "contact", label: "Contact" },
 ];
 
@@ -174,7 +174,7 @@ const NAV: NavGroup[] = [
   { label: "About", items: [
     { label: "Board", tab: "board" },
     { label: "Code of Conduct", tab: "conduct" },
-    { label: "Bylaws", tab: "bylaws" },
+
     { label: "Contact", tab: "contact" },
   ] },
   { label: "Players & Parents", items: [
@@ -195,11 +195,9 @@ const NAV: NavGroup[] = [
   ] },
   { label: "Get Involved", items: [
     { label: "Volunteer Roles", tab: "volunteerRoles" },
-    { label: "Become a Sponsor", tab: "becomeSponsor" },
-    { label: "Donate", tab: "donate" },
-    { label: "Sponsors", tab: "sponsors" },
+
   ] },
-  { label: "Shop", tab: "apparel" },
+
   { label: "Coaches' Corner", tab: "coaches" },
 ];
 
@@ -499,7 +497,7 @@ const LL: Record<string, LLItem> = {
   playingRules: { label: "Playing Rules", url: LLB + "/playing-rules/" },
   rulebookApp: { label: "Rulebook App", url: LLB + "/playing-rules/little-league-rulebook-app/" },
   rulesRegs: { label: "Little League Rules, Regulations, and Policies", url: LLB + "/playing-rules/rules-regulations-policies/" },
-  ruleChanges: { label: "2026 Rule Changes and Clarifications", url: LLB + "/playing-rules/rule-changes/" },
+  ruleChanges: { label: "Rule Changes and Clarifications", url: LLB + "/playing-rules/rule-changes/" },
   pitchRules: { label: "Regular Season Pitching Rules", url: LLB + "/playing-rules/pitch-count/" },
   pitchSmart: { label: "Pitch Smart Program", url: LLB + "/partnerships/pitch-smart/" },
   pitchLog: { label: "Baseball Game Pitch Log (PDF)", url: LLB + "/downloads/baseball-pitching-log/" },
@@ -867,7 +865,7 @@ type AnnPost = { date: string; src: string; sample?: boolean; link?: string; tit
 const ANNOUNCEMENTS: AnnPost[] = [
   { ts: 5, sample: true, date: "Sample date", src: "From Facebook", topic: "registration", title: "Sample story: Getting ready for spring registration", body: "Sample story. When spring registration opens, families sign up and pay through Sports Connect, the league's registration system. Dates and division details will be posted here once the board confirms them." },
   { ts: 4, sample: true, date: "Sample date", src: "From league email", topic: "pictureDay", long: true, title: "Sample story: Picture Day and volunteer sign-ups", body: "Sample story. This shows how a longer league email looks once a board member approves it. A real post would list the Picture Day schedule by team, what to wear, and how parents can sign up to help on the day. Longer posts are shortened to three lines with a Read more link, so the news column stays tidy and easy to scan on a phone. Nothing in this sample is a real date, time or location." },
-  { ts: 3, sample: true, date: "Sample date", src: "From Facebook", topic: "sponsors", title: "Sample story: Thank you to our community sponsors", body: "Sample story. Sponsor shout-outs shared on Facebook would appear here after board review, with a link back to the original post." },
+
   { ts: 2, sample: true, date: "Sample date", src: "From league email", topic: "safety", title: "Sample story: Coaches meeting reminder", body: "Sample story. A reminder email to managers and coaches would appear here once approved. The meeting date and location come from the board." },
   { ts: 1, sample: true, date: "Sample date", src: "From Facebook", topic: "volunteers", title: "Sample story: Thank you, field day volunteers", body: "Sample story. A thank-you post after a volunteer field day would appear here once approved." },
 ];
@@ -922,27 +920,24 @@ function AnnouncementList({ items }: { items: AnnPost[]; narrow?: boolean }) {
 }
 
 function StartHere({ go }: { go: (t: TabId, anchor?: string) => void }) {
-  const qs: { q: string; link?: { label: string; tab: TabId; anchor?: string } }[] = [
-    { q: "Which divisions does EBLL offer?", link: { label: "See the Divisions Guide →", tab: "divisions" } },
-    { q: "When does the season run?" },
-    { q: "What equipment do we need?" },
-    { q: "How will I know if a game is rained out?", link: { label: "See Weather & Rainouts →", tab: "weather" } },
-    { q: "Where do we go on the first day?" },
-    { q: "How can I volunteer?", link: { label: "See Volunteer Roles →", tab: "volunteerRoles" } },
-    { q: "Who do I contact with a question?", link: { label: "See Contact →", tab: "contact" } },
+  const qs: { q: string; a: string; link?: { label: string; tab: TabId; anchor?: string } }[] = [
+    { a: "Use the league age calculator below, then check Sports Connect for programs offered this season.", q: "Which divisions does EBLL offer?", link: { label: "See the Divisions Guide →", tab: "divisions" } },
+    { a: "Check the program description in Sports Connect for season dates. Your coach can confirm team schedules.", q: "When does the season run?" },
+    { a: "Ask your coach what the team supplies before buying a bat or helmet. Bring a glove and a water bottle.", q: "What equipment do we need?" },
+    { a: "Check team messages before leaving. Ask your coach if a game is still on.", q: "How will I know if a game is rained out?", link: { label: "See Weather & Rainouts →", tab: "weather" } },
+    { a: "Confirm the field number and arrival time with your coach, then use the parking map on the Fields page.", q: "Where do we go on the first day?", link: { label: "Fields and parking →", tab: "fields" } },
+    { a: "Review volunteer roles and ask the league which positions are open.", q: "How can I volunteer?", link: { label: "See Volunteer Roles →", tab: "volunteerRoles" } },
+    { a: "Start with your coach for team questions or the Player Agent for placement questions.", q: "Who do I contact with a question?", link: { label: "See Contact →", tab: "contact" } },
   ];
   return (
     <div>
       <Heading>New to EBLL? Start Here</Heading>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 14 }}>
-        <SampleTag text="TBD, board to confirm" />
-        <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>Plain-language answers for new families. Every answer below is waiting on the board.</span>
-      </div>
+
       <div style={{ display: "grid", gap: 12 }}>
         {qs.map((x) => (
           <div key={x.q} style={{ ...card, borderLeft: "5px solid " + GOLD }}>
             <h3 className="ebll-gold" style={{ margin: 0, color: GOLD_BRIGHT, fontSize: 17 }}>{x.q}</h3>
-            <div className="ebll-light" style={{ color: LIGHT, fontSize: 15, marginTop: 6 }}>TBD, board to confirm.</div>
+            <div className="ebll-light" style={{ color: LIGHT, fontSize: 15, marginTop: 6 }}>{x.a}</div>
             {x.link && <div style={{ marginTop: 8 }}><TextBtn label={x.link.label} onClick={() => go(x.link!.tab, x.link!.anchor)} /></div>}
           </div>
         ))}
@@ -1007,64 +1002,7 @@ function SCNote() {
   return <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, lineHeight: 1.45, marginTop: 10 }}>{SC_NOTE}</div>;
 }
 
-/* Sponsors carried over from the current league site (47), pending board confirmation. Shared by Home and the Sponsors page. */
-const SPONSOR_LOGOS: { name: string; url: string; logo?: string }[] = [
-    { name: "195 South Barbershop", url: "https://195southbarbershop.com/", logo: "/images/sponsors/195-south-barbershop.png" },
-    { name: "Abington Bank", url: "https://abingtonbank.com/", logo: "/images/sponsors/abington-bank.png" },
-    { name: "Kim West Real Estate", url: "http://www.kimwestrealestate.com/", logo: "/images/sponsors/kim-west-real-estate.png" },
-    { name: "Allegiance Plumbing and Heating", url: "https://allegianceplumbing.net/" },
-    { name: "Barrett's Alehouse", url: "http://barrettsalehouse.com/", logo: "/images/sponsors/barretts-alehouse.png" },
-    { name: "Bridgewater Credit Union", url: "https://www.mvcu.com/", logo: "/images/sponsors/bridgewater-credit-union.png" },
-  ];
-const SPONSORS_ALL: { name: string; url: string }[] = [
-    { name: "195 South Barbershop", url: "https://195southbarbershop.com/" },
-    { name: "Abington Bank", url: "https://abingtonbank.com/" },
-    { name: "Allegiance Plumbing and Heating", url: "https://allegianceplumbing.net/" },
-    { name: "Ashland Farm Dairy", url: "https://ashlandfarmdairy.com/" },
-    { name: "Barrett's Alehouse", url: "http://barrettsalehouse.com/" },
-    { name: "Bridgewater Credit Union", url: "https://www.mvcu.com/" },
-    { name: "Bridgewater Pediatrics", url: "http://www.bridgewaterpediatrics.com/" },
-    { name: "Bridgewater Savings Bank", url: "https://www.bridgewatersavings.com/" },
-    { name: "Busy Bee Jumpers", url: "https://www.busybeejumpers.com/" },
-    { name: "Chapman Funerals and Cremations", url: "https://www.chapmanfuneral.com/" },
-    { name: "Clahhhk's Landscape", url: "https://www.facebook.com/ClahhhksLandscape" },
-    { name: "Coastal Heritage Bank", url: "https://coastalheritagebank.com/" },
-    { name: "Condon Realty", url: "https://www.realtor.com/realestateagents/nicole-m.-condon_braintree_ma_978180_711979445" },
-    { name: "Communication Link", url: "https://www.communicationlinkeb.com/" },
-    { name: "Cowlicks and Pigtails", url: "http://cowlicksandpigtails.com/" },
-    { name: "Dewhurst Lumber", url: "https://dewhurstlumber.net/" },
-    { name: "DICK'S Sporting Goods", url: "https://www.dickssportinggoods.com/" },
-    { name: "Discount Plumbing", url: "https://www.facebook.com/Discount-Plumbing-120000664692313/" },
-    { name: "Distinctive Auto Body", url: "http://www.distinctiveautobody.com/" },
-    { name: "Dunkin Donuts", url: "https://www.dunkindonuts.com/en" },
-    { name: "East Bridgewater Commercial Club", url: "https://www.facebook.com/EBCommercialClub/" },
-    { name: "East Coast Eagles Baseball", url: "https://www.eastcoasteaglesbaseball.com/" },
-    { name: "Eastern Exposures", url: "https://www.easternexposuresphoto.com/" },
-    { name: "EB Guns & Hoses", url: "https://www.facebook.com/pg/ebgunsnhoses/about/" },
-    { name: "EB Fire", url: "https://ebfire.org/" },
-    { name: "EB Police", url: "https://ebpd.org/" },
-    { name: "Flashback Franks", url: "http://www.flashbackfranks.com/" },
-    { name: "IPC Lydon, LLC", url: "https://ipclydon.com/" },
-    { name: "John Guilfoil Public Relations", url: "https://jgpr.net/" },
-    { name: "Johnny Macaroni's", url: "https://johnnymacaronis.com/" },
-    { name: "Kim West Real Estate", url: "http://www.kimwestrealestate.com/" },
-    { name: "Kiwanis", url: "https://ebkiwanis.webs.com/" },
-    { name: "Mass Window and Door", url: "https://masswindowanddoor.com/" },
-    { name: "Mosquito Authority", url: "https://www.mosquito-authority.com/locations/east-bridgewater-ma/" },
-    { name: "Mosquito Joe", url: "https://mosquitojoe.com/" },
-    { name: "Mosquito Mike", url: "https://mymosquitomike.com/" },
-    { name: "Party Right Rentals", url: "https://www.partyrightrentals.com/" },
-    { name: "Paula Coffey Dance Center", url: "https://coffeydance.com/" },
-    { name: "Prophett, Chapman, Cole and Gleason Funeral Home", url: "https://www.ccgfuneralhome.com/locations/east-bridgewater/" },
-    { name: "South Shore Bank", url: "http://www.sssb.com/" },
-    { name: "St. John the Evangelist Church", url: "https://stjohneb.org/" },
-    { name: "Superior Pool Service", url: "http://www.superiorpoolsvc.com/" },
-    { name: "The Barbershop", url: "https://thebarbershopwb.com/" },
-    { name: "The Riviera Café", url: "http://rivcafe.com/" },
-    { name: "Wheel House Mortgage", url: "http://wheelhousemortgage.com/" },
-    { name: "Wheel House Real Estate", url: "https://www.wheelhousere.com/" },
-    { name: "Yankee Sprinkler", url: "https://ysc-fire.com/" },
-  ];
+
 
 /* Home field status strip: built for IN-SEASON use and OFF by default.
    During the offseason, field status lives on the Fields page cards. Set this to true when the season starts
@@ -1099,20 +1037,13 @@ function FieldStatusStrip({ go }: { go: (t: TabId) => void }) {
 }
 
 /* Seasonal label for the hero's main button. Change it (for example to "Registration info") when spring registration is closed. */
-const REGISTER_LABEL = "Register for Spring";
+const REGISTER_LABEL = "Registration";
 /* Hero image slot with illustration fallback. Default: Bryan's painted ballpark illustration (Dec 13, 2026; AI-generated, no people), canvas asset hero-brewster-v5.jpg (1152x864, 4:3; Brewster Field background based on Bryan's Dec 13 photo, with all people removed; bat corrected per Bryan; edited from his original hero-ballpark.png).
    Set to undefined to show the SVG ballpark art (HeroArt) instead. Photos/art: no children or identifiable people without consent and board approval. */
 const HERO_PHOTO: string | undefined = "/images/hero-brewster-v5.jpg";
 const HERO_ALT = "Painted illustration of Brewster Field in East Bridgewater at golden hour, with a navy Viking cap with a blue brim, a glove, baseball and yellow softball on the grass, and a scoreboard reading East Bridgewater, Brewster Field.";
 
-function DateBlock() {
-  return (
-    <div aria-label="Date to be announced" role="img" style={{ flex: "0 0 auto", width: 60, borderRadius: 8, overflow: "hidden", border: "1px solid " + LINE, textAlign: "center", ...paint(CARD_BG) }}>
-      <div className="ebll-on-dark" style={{ ...paint(NAVY), fontSize: 10, fontWeight: 800, letterSpacing: 1.4, padding: "3px 0" }}><span className="ebll-gold">DATE</span></div>
-      <div className="ebll-gold ebll-slab" style={{ fontWeight: 800, fontSize: 18, padding: "7px 0 6px", borderTop: "2px dashed " + LINE }}>TBD</div>
-    </div>
-  );
-}
+
 
 function SectionHead({ id, title, tag }: { id: string; title: string; tag?: string }) {
   return (
@@ -1187,11 +1118,11 @@ function Home({ go }: { go: (t: TabId) => void }) {
         </section>
 
         <section aria-labelledby="ebll-events-h" style={{ minWidth: 0 }}>
-          <SectionHead id="ebll-events-h" title="Upcoming Events" tag="Sample events" />
+          <SectionHead id="ebll-events-h" title="League Events" tag="Sample events" />
           <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
             {SAMPLE_EVENTS.map((e) => (
               <li key={e.title} className="ebll-lift" style={{ ...card, padding: 12, display: "flex", gap: 12, alignItems: "flex-start" }}>
-                <DateBlock />
+
                 <div style={{ minWidth: 0 }}>
                   <h3 style={{ fontSize: 16.5, lineHeight: 1.3, margin: "2px 0 4px", fontWeight: 700 }}>{e.title}</h3>
                   <div style={{ fontSize: 13.5, lineHeight: 1.45 }}>{e.where}</div>
@@ -1201,39 +1132,13 @@ function Home({ go }: { go: (t: TabId) => void }) {
             ))}
           </ol>
           <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 18 }}>
-            <a className="ebll-gold" href={pageUrl("calendar")} onClick={e => followLink(e, () => go("calendar"))} style={{ ...LINK_BTN, fontSize: 15 }}>View Full Calendar <span aria-hidden="true" className="ebll-arrow">→</span></a>
+            <a className="ebll-gold" href={pageUrl("calendar")} onClick={e => followLink(e, () => go("calendar"))} style={{ ...LINK_BTN, fontSize: 15 }}>Sample calendar <span aria-hidden="true" className="ebll-arrow">→</span></a>
             <a className="ebll-gold" href={pageUrl("events")} onClick={e => followLink(e, () => go("events"))} style={{ ...LINK_BTN, fontSize: 15 }}>All events</a>
           </div>
         </section>
       </div>
 
-      <StitchDivider />
 
-      <section aria-labelledby="ebll-sponsors-h" style={{ ...card, padding: phone ? "22px 16px" : "32px 28px", textAlign: "center" }}>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 9, fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase" }}><Diamond /> Our sponsors <Diamond /></div>
-        <h2 id="ebll-sponsors-h" style={{ margin: "10px 0 0", fontSize: phone ? 24 : 30, lineHeight: 1.2, fontWeight: 700 }}>Proudly Supported by Our Community</h2>
-        <BrushUnderline width={120} center />
-        <p style={{ margin: "14px auto 8px", maxWidth: 620, fontSize: 15.5, lineHeight: 1.6 }}>Local businesses and community organizations help keep Little League affordable and fun for the kids of East Bridgewater. Please show them your support.</p>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8, marginBottom: 18, fontSize: 13 }}>
-          <SampleTag text="List pending board confirmation" />
-          <span>Carried over from the current league website.</span>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: phone ? "repeat(2, minmax(0, 1fr))" : narrow ? "repeat(3, minmax(0, 1fr))" : "repeat(6, minmax(0, 1fr))", gap: 12 }}>
-          {SPONSOR_LOGOS.map((s) => (
-            <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name + " (opens in a new tab)"} className="ebll-lift" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 92, padding: 10, ...paint(CARD_BG), border: "1px solid " + LINE, borderRadius: 12, textDecoration: "none" }}>
-              {s.logo ? (
-                <Image src={s.logo} alt={s.name + " logo"} width="100%" ratio="125/80" fit="contain" />
-              ) : (
-                <span className="ebll-gold ebll-slab" style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.2 }}>{s.name}</span>
-              )}
-            </a>
-          ))}
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 20 }}>
-          <Btn label="Become a Sponsor" onClick={() => go("becomeSponsor")} kind="gold" />
-          <Btn label="View All Sponsors" onClick={() => go("sponsors")} kind="outline" />
-        </div>
-      </section>
     </div>
   );
 }
@@ -1242,10 +1147,10 @@ type CalEvent = { day: number; field: number; division: string; kind: "Game" | "
 
 type LeagueEvent = { title: string; date: string; place: string; where: string; desc: string; volunteer: boolean; topic: NewsTopic; photo?: string };
 const SAMPLE_EVENTS: LeagueEvent[] = [
-  { title: "Season Kickoff / Opening Day", date: "Date TBD", place: "Church St Fields, 72 Church St, East Bridgewater, MA 02333 (location to confirm)", where: "Church St Fields (location to confirm)", desc: "Sample description: the league's season kickoff and Opening Day celebration. Details TBD by the board.", volunteer: true, topic: "openingDay" },
-  { title: "Picture Day", date: "Date TBD", place: "Location TBD", where: "Location TBD", desc: "Sample description: team and individual picture day. Details TBD by the board.", volunteer: false, topic: "pictureDay" },
-  { title: "Holiday Parade", date: "Date TBD", place: "Location TBD (town parade route)", where: "Town parade route (TBD)", desc: "Sample description: EBLL marches in the town holiday parade. Details TBD by the board.", volunteer: true, topic: "openingDay" },
-  { title: "Volunteer / Field Cleanup Day", date: "Date TBD", place: "Church St Fields, 72 Church St, East Bridgewater, MA 02333 (location to confirm)", where: "Church St Fields (location to confirm)", desc: "Sample description: volunteers help clean up and prepare the fields. Details TBD by the board.", volunteer: true, topic: "volunteers" },
+  { title: "Season Kickoff / Opening Day", date: "Unscheduled", place: "Location unconfirmed", where: "Sample event · Unscheduled", desc: "Check with your coach for arrival and team meeting details.", volunteer: true, topic: "openingDay" },
+  { title: "Picture Day", date: "Unscheduled", place: "Location unconfirmed", where: "Sample event · Unscheduled", desc: "Look for your team’s photo time and uniform instructions.", volunteer: false, topic: "pictureDay" },
+  { title: "Holiday Parade", date: "Unscheduled", place: "Location unconfirmed", where: "Sample event · Unscheduled", desc: "Check league announcements for participation details.", volunteer: true, topic: "openingDay" },
+  { title: "Volunteer / Field Cleanup Day", date: "Unscheduled", place: "Location unconfirmed", where: "Sample event · Unscheduled", desc: "Ask about volunteer opportunities before heading to the fields.", volunteer: true, topic: "volunteers" },
 ];
 
 function Events({ go }: { go: (t: TabId) => void }) {
@@ -1256,7 +1161,7 @@ function Events({ go }: { go: (t: TabId) => void }) {
       <Heading>Events</Heading>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 14 }}>
         <SampleTag text="Sample events" />
-        <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>League events such as season kickoff, picture days, holiday parades, and volunteer days. All events below are samples; dates and details are TBD by the board. Upcoming first.</span>
+        <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>These examples illustrate possible events. Check team messages for confirmed dates and locations.</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {SAMPLE_EVENTS.map((e) => (
@@ -1271,25 +1176,16 @@ function Events({ go }: { go: (t: TabId) => void }) {
               <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginBottom: 6 }}>📍 {e.place}</div>
               <div className="ebll-light" style={{ color: LIGHT, fontSize: 15, lineHeight: 1.55 }}>{e.desc}</div>
               <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
-                <span className="ebll-light" style={{ color: LIGHT, fontSize: 14, border: "1px dashed " + GOLD, borderRadius: 8, padding: "4px 10px" }}>📅 Add to calendar (coming soon)</span>
+
                 {e.volunteer && (
-                  <a className="ebll-gold" href={pageUrl("volunteerRoles")} onClick={e => followLink(e, () => go("volunteerRoles"))} style={linkBtn}>Volunteer sign-up → Volunteer Roles</a>
+                  <a className="ebll-gold" href={pageUrl("volunteerRoles")} onClick={e => followLink(e, () => go("volunteerRoles"))} style={linkBtn}>Explore volunteer roles →</a>
                 )}
               </div>
             </div>
           </article>
         ))}
       </div>
-      <div style={{ marginTop: 14, padding: "10px 14px", ...paint(CARD_BG), border: "1px solid " + GOLD, borderRadius: 10, color: "#FFFFFF", fontSize: 14 }}>
-        ✓ Events are posted after board review.
-      </div>
-      <div id="ebll-past-events" style={{ ...card, marginTop: 18, borderTop: "4px solid " + GOLD }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-          <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 19 }}>Past events</div>
-          <SampleTag text="Placeholder" />
-        </div>
-        <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>Past league events will be listed here after the board approves what to include.</div>
-      </div>
+
     </div>
   );
 }
@@ -1315,12 +1211,12 @@ function Calendar({ go }: { go: (t: TabId) => void }) {
     <div>
       <Heading>Field Calendar</Heading>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 14 }}>
-        <SampleTag text="Sample week — sample data" />
-        <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>Times and matchups left off on purpose; divisions shown are examples.</span>
+        <SampleTag text="Sample schedule" />
+        <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>This example week shows no actual bookings. Confirm your game or practice with your coach.</span>
       </div>
       {narrow && (
         <div>
-          <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, marginBottom: 10 }}>Phone view: a day-by-day agenda of the same sample events. Times and live status are not in the mockup yet.</div>
+
           {days.map((d, di) => {
             const items = events.filter((e) => e.day === di);
             if (items.length === 0) return null;
@@ -1330,7 +1226,7 @@ function Calendar({ go }: { go: (t: TabId) => void }) {
                 <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
                   {items.map((e) => (
                     <li key={e.division + e.kind + e.field} style={{ ...card, padding: "10px 12px", borderLeft: "5px solid " + (e.kind === "Game" ? NAVY2 : GOLD), display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 10, rowGap: 3, fontSize: 14 }}>
-                      <span className="ebll-light" style={{ color: LIGHT }}>Time</span><span>TBD <SampleTag text="Sample" /></span>
+
                       <span className="ebll-light" style={{ color: LIGHT }}>Division</span><span style={{ fontWeight: 700 }}>{e.division}</span>
                       <span className="ebll-light" style={{ color: LIGHT }}>Event</span><span>{e.kind}</span>
                       <span className="ebll-light" style={{ color: LIGHT }}>Field</span><span>{fields[e.field]}</span>
@@ -1395,21 +1291,21 @@ function Calendar({ go }: { go: (t: TabId) => void }) {
 const parentFaq = {
   register: { q: "How do I register my child, and what does it cost?", a: "Registration and payment are online through the league's Sports Connect site. The board hasn’t confirmed registration dates or fees yet.", lead: "Register:", links: [{ label: "Register on Sports Connect", url: SC_REGISTER_URL }] },
   age: { q: "What league age is my child, and which division will they play?", a: "Little League places each player by \"league age,\" worked out from birth year and month with an official chart or calculator. Use the calculator to check league age. The board hasn’t confirmed local division cutoffs yet.", links: pick("age", "calc", "baseball", "softball"), page: { label: "See our Divisions Guide", tab: "divisions" } },
-  aid: { q: "Is financial help available?", a: "Cost should never be a barrier to a child playing Little League. If registration fees are a hardship for your family, please reach out to the board about grant opportunities. All requests are kept confidential.", page: { label: "See Financial Help", tab: "financial" } },
+  aid: { q: "Is financial help available?", a: "Cost should never be a barrier to a child playing Little League. If registration fees are a hardship for your family, please reach out to the board about grant opportunities. Please discuss financial details privately with a board member.", page: { label: "See Financial Help", tab: "financial" } },
   bat: { q: "What bat can my child use?", a: "Bat rules depend on the division, and baseball and softball have different rules. Check Little League's bat pages before you buy a bat.", links: pick("batRules", "batInfo") },
-  gear: { q: "What equipment do we need to buy or bring?", a: "Little League requires each league to supply team equipment such as bats, balls, catcher's gear, and batting helmets. What families should buy or bring is TBD by the board.", links: pick("equipment") },
-  medical: { q: "Is there a medical release form?", a: "Little League has a one-page medical release that team managers carry with the roster. How EBLL collects it is TBD by the board.", links: pick("medPage", "medPdf") },
-  conduct: { q: "Is there a code of conduct for parents?", a: "Little League has a Sport Parent Code of Conduct and a Parent and Volunteer Pledge. EBLL's own code of conduct is TBD by the board.", links: pick("parentCode", "pledge") },
-  volunteer: { q: "How do I volunteer, and what are the background checks?", a: "Coaches, board members, umpires, and snack shack staff complete a volunteer application, a background check each year, and Abuse Awareness training. Whether EBLL requires parents to volunteer is TBD by the board.", links: pick("volunteer", "bgChecks"), page: { label: "See Volunteer Roles and requirements", tab: "volunteerRoles" } },
-  injury: { q: "What if my child gets hurt?", a: "Tell the coach and the league right away. Little League has an accident notification form and a guide to filing an insurance claim. EBLL's contact for injuries is TBD by the board.", links: pick("accident", "claimHow"), page: { label: "See Safety", tab: "safety" } },
-  stars: { q: "What are All-Stars and tournaments?", a: "All-Stars is Little League's International Tournament, which starts at the district level and can lead to the World Series. How EBLL picks teams and its All-Star dates are TBD by the board.", links: pick("tournament", "worldSeries"), page: { label: "See All-Stars", tab: "allstars" } },
-  challenger: { q: "Does EBLL have a Challenger division?", a: "Challenger is Little League's adaptive division, built so players with disabilities can take part. Whether EBLL offers it is TBD by the board.", links: pick("challenger", "challengerFaq") },
-  rain: { q: "How will I know if a game is rained out?", a: "Check Weather & Rainouts and the league Facebook page for updates. The board hasn’t finalized how families will be notified.", page: { label: "See Weather & Rainouts", tab: "weather" } },
+  gear: { q: "What equipment do we need to buy or bring?", a: "Ask your coach what equipment the team supplies before buying gear. Check the bat rules for your sport and division.", links: pick("equipment") },
+  medical: { q: "Is there a medical release form?", a: "Ask your coach how to submit the release privately. Keep medical details out of chat.", links: pick("medPage", "medPdf") },
+  conduct: { q: "Is there a code of conduct for parents?", a: "Review the Little League parent code and pledge below. The local code is under board review.", links: pick("parentCode", "pledge") },
+  volunteer: { q: "How do I volunteer, and what are the background checks?", a: "Ask the league about open roles and the application, screening and training steps for each.", links: pick("volunteer", "bgChecks"), page: { label: "See Volunteer Roles and requirements", tab: "volunteerRoles" } },
+  injury: { q: "What if my child gets hurt?", a: "Notify your coach and the league. Ask who handles accident reports and send details privately.", links: pick("accident", "claimHow"), page: { label: "See Safety", tab: "safety" } },
+  stars: { q: "What are All-Stars and tournaments?", a: "All-Stars is tournament play beyond the regular season. Ask your division VP for local selection information and dates.", links: pick("tournament", "worldSeries"), page: { label: "See All-Stars", tab: "allstars" } },
+  challenger: { q: "Does EBLL have a Challenger division?", a: "Challenger is an adaptive Little League program. Ask the Player Agent about nearby options and availability.", links: pick("challenger", "challengerFaq") },
+  rain: { q: "How will I know if a game is rained out?", a: "Check your team messages for rainouts. The field display here is a simulation.", page: { label: "See Weather & Rainouts", tab: "weather" } },
 } satisfies Record<string,FaqItem>;
 
 function Parents({ go }: { go: (t: TabId) => void }) {
   const [open, setOpen] = useState<number | null>(0);
-  const faqs: FaqItem[] = Object.values(parentFaq);
+  const faqs = guideFaq(useContext(Guide));
   const sectionGrid: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, marginBottom: 28 };
   return (
     <div>
@@ -1417,13 +1313,13 @@ function Parents({ go }: { go: (t: TabId) => void }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 28 }}>
         <div style={{ ...card, borderTop: "4px solid " + GOLD }}>
           <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 17 }}>EBLL divisions & age ranges</div>
-          <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>Which divisions EBLL runs and the age cutoffs for each.</div>
-          <div style={{ marginTop: 10 }}><SampleTag text="TBD by board" /></div>
+          <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>Use league age to compare programs. Check current offerings in Sports Connect.</div>
+<TextBtn label="Divisions guide →" onClick={() => go("divisions")} />
         </div>
         <div style={{ ...card, borderTop: "4px solid " + GOLD }}>
           <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 17 }}>Fees</div>
-          <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>Registration fees, sibling discounts, and financial help.</div>
-          <div style={{ marginTop: 10 }}><SampleTag text="TBD by board" /></div>
+          <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>Check the program fee and any available discounts in Sports Connect before payment.</div>
+
           <a className="ebll-gold" href={pageUrl("financial")} onClick={e => followLink(e, () => go("financial"))} style={{ marginTop: 10, background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Financial help →</a>
         </div>
         <div style={{ ...card, borderTop: "4px solid " + GOLD }}>
@@ -1439,7 +1335,7 @@ function Parents({ go }: { go: (t: TabId) => void }) {
         <InfoSection
           title="League age & divisions"
           intro="Little League places each player in a division by &quot;league age,&quot; which comes from birth year and month. Use the calculator or the official age chart for the current season; we link it instead of copying it so it is always up to date."
-          extra="EBLL's own division list and age cutoffs: TBD by board."
+extra="Check Sports Connect for current local options."
           items={pick("age", "calc", "baseball", "softball", "teeball", "coachpitch", "challenger")}
         />
         <InfoSection
@@ -1450,13 +1346,13 @@ function Parents({ go }: { go: (t: TabId) => void }) {
         <InfoSection
           title="Medical release"
           intro="Little League has a one-page medical release form. Team managers carry one for each player along with the roster."
-          extra="How EBLL collects the form: TBD by board."
+extra="Ask your coach where to submit the form privately."
           items={pick("medPage", "medPdf")}
         />
         <InfoSection
           title="Parent code of conduct & pledge"
           intro="Little League publishes a Sport Parent Code of Conduct and a Parent and Volunteer Pledge. Both ask families to support players, coaches, and umpires in a positive way."
-          extra="EBLL's own code of conduct: TBD by board."
+extra="The EBLL code is under board review."
           items={pick("parentCode", "pledge", "parentCodeArticle")}
         />
       </div>
@@ -1726,7 +1622,7 @@ function Safety({ go }: { go: (t: TabId) => void }) {
       <Heading>Safety</Heading>
       <div className="ebll-on-dark" style={{ ...card, background: NAVY, color: "#FFFFFF", borderBottom: "5px solid " + GOLD, marginBottom: 20 }}>
         <div style={{ fontWeight: 700, fontSize: 17 }}>EBLL follows Little League's Child Protection Program.</div>
-        <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>EBLL-specific safety contacts: TBD by board. Until then, use the league email on the Contact page.</div>
+        <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>Ask your coach for the league safety contact. Do not submit reports through Ask EBLL.</div>
         <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>Safety Officer: the league's safety officer role is listed on the <TextBtn label="Board page →" onClick={() => go("board")} /> Contact details are not posted here.</div>
       </div>
       <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginBottom: 14 }}>The links below go to littleleague.org and open in a new tab.</div>
@@ -1744,7 +1640,7 @@ function Safety({ go }: { go: (t: TabId) => void }) {
         <InfoSection
           title="Little League Safe"
           intro="Little League Safe gathers safety guidance and training for leagues, including first aid, weather, and facility checks."
-          extra="EBLL's own safety plan: TBD by board."
+extra="Ask your coach for the current league safety plan."
           items={pick("safe", "safeToPlay", "firstAidCourse")}
         />
         <InfoSection
@@ -1755,7 +1651,7 @@ function Safety({ go }: { go: (t: TabId) => void }) {
         <InfoSection
           title="Injury & accident forms"
           intro="The incident/injury report is for league records. The accident notification form starts an insurance claim for an injured player."
-          extra="Who at EBLL to give these forms to: TBD by board."
+extra="Confirm the recipient with your coach before sharing private documents."
           items={pick("incident", "accident", "claimHow")}
         />
         <div style={{ ...card, borderTop: "4px solid " + GOLD }}>
@@ -1789,7 +1685,7 @@ function Resources({ go }: { go: (t: TabId) => void }) {
         Official pages from Little League International (littleleague.org), grouped by who they help. Links open in a new tab. Registration and payments stay on Sports Connect.
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16 }}>
-        <SampleTag text="Links checked Dec 2026" />
+
         <Btn label="Register (Sports Connect)" href={SC_REGISTER_URL} kind="navy" />
         <a className="ebll-gold" href={pageUrl("parents")} onClick={e => followLink(e, () => go("parents"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Back to Parents & FAQ</a>
         <a className="ebll-gold" href={pageUrl("safety")} onClick={e => followLink(e, () => go("safety"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Safety</a>
@@ -1848,61 +1744,6 @@ function Board() {
   );
 }
 
-function Sponsors() {
-  const featured = SPONSOR_LOGOS;
-  const all = SPONSORS_ALL;
-  const tile: CSSProperties = { ...card, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 110, padding: 14, textDecoration: "none", borderTop: `4px solid ${GOLD}` };
-  return (
-    <div>
-      <Heading>Sponsors</Heading>
-      <p className="ebll-light" style={{ color: LIGHT, fontSize: 16, lineHeight: 1.6, marginTop: 0 }}>
-        Thank you to our sponsors! The generous support of local businesses and community organizations helps keep Little League affordable and fun for the kids of East Bridgewater. Please show them your support.
-      </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 14 }}>
-        <SampleTag text="List pending board confirmation" />
-        <span className="ebll-light" style={{ color: LIGHT, fontSize: 13 }}>Carried over from the current league website; the board will confirm which sponsors are current.</span>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, marginBottom: 30 }}>
-        {featured.map((s) => (
-          <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} style={tile}>
-            {s.logo ? (
-              <Image src={s.logo} alt={s.name + " logo"} width="100%" ratio="125/80" fit="contain" />
-            ) : (
-              <div style={{ textAlign: "center" }}>
-                <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 800, fontSize: 20, lineHeight: 1.2 }}>Allegiance Plumbing</div>
-                <div className="ebll-light" style={{ color: LIGHT, fontSize: 13, marginTop: 2, letterSpacing: 1, textTransform: "uppercase" }}>and Heating</div>
-              </div>
-            )}
-          </a>
-        ))}
-      </div>
-
-      <h3 className="ebll-gold" style={{ color: GOLD_BRIGHT, fontSize: 20, margin: "0 0 10px" }}>All of our sponsors</h3>
-      <div style={{ ...card, marginBottom: 30 }}>
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, columns: "240px 3", columnGap: 24 }}>
-          {all.map((s) => (
-            <li key={s.name} style={{ breakInside: "avoid", padding: "5px 0" }}>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: "#FFFFFF", fontSize: 15, textDecoration: "underline", textDecorationColor: GOLD }}>
-                {s.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="ebll-on-dark" style={{ ...card, background: NAVY, color: "#FFFFFF", borderBottom: `5px solid ${GOLD}` }}>
-        <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 800, fontSize: 22 }}>Become a sponsor</div>
-        <p className="ebll-light" style={{ color: LIGHT, fontSize: 15, lineHeight: 1.6, margin: "8px 0 14px" }}>
-          Want your business or organization to support East Bridgewater Little League? Sponsoring the league puts your name in front of local families and helps our players take the field. Contact the league to learn how to become a sponsor.
-        </p>
-        <a className="ebll-on-gold" href="mailto:Eblittleleague23@gmail.com" style={{ display: "inline-block", ...paint(GOLD_BRIGHT), color: NAVY, fontWeight: 700, borderRadius: 8, padding: "10px 16px", textDecoration: "none", fontSize: 15 }}>
-          Email Eblittleleague23@gmail.com
-        </a>
-      </div>
-    </div>
-  );
-}
 
 function ComingSoon({ title, tag = "Coming soon", children }: { title: string; tag?: string; children: ReactNode }) {
   return (
@@ -1922,16 +1763,6 @@ function TextBtn({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-function Apparel() {
-  return (
-    <div>
-      <Heading>League Store</Heading>
-      <ComingSoon title="League Store (name TBD), coming soon">
-        Apparel and merchandise will be added after board approval.
-      </ComingSoon>
-    </div>
-  );
-}
 
 function Weather({ go }: { go: (t: TabId) => void }) {
   return (
@@ -1942,13 +1773,11 @@ function Weather({ go }: { go: (t: TabId) => void }) {
         <div style={{ marginTop: 8, fontSize: 15 }}><ExtLink href={NWS_URL}>East Bridgewater, MA forecast (National Weather Service)</ExtLink></div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14, marginBottom: 18 }}>
-        <ComingSoon title="How rainout calls are made" tag="TBD by board">Who decides, and by what time, is TBD by the board.</ComingSoon>
-        <ComingSoon title="How families are notified" tag="TBD">Planned: updates posted on this website and on our Facebook page. Final process TBD by the board.</ComingSoon>
-        <ComingSoon title="Lightning policy" tag="TBD by board">EBLL's lightning policy is TBD by the board.</ComingSoon>
+<p>Check your team messages before leaving for the fields. If the forecast changes, confirm the game or practice with your coach. This preview does not show live closures.</p>
       </div>
       <div style={{ ...card, borderTop: "4px solid " + GOLD }}>
         <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 18 }}>Little League safety guidance</div>
-        <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>General guidance from littleleague.org. EBLL's own policy will be posted above once the board sets it.</div>
+        <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>General guidance from littleleague.org.</div>
         <LinkList items={[LL.lightning, { label: "Staying Safer in Unsafe Weather", url: LLB + "/university/articles/staying-safer-in-unsafe-weather/" }]} />
       </div>
       <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
@@ -1962,7 +1791,7 @@ function Weather({ go }: { go: (t: TabId) => void }) {
 function Divisions() {
   const rows: { name: string; note: string; link?: LLItem; local?: boolean }[] = [
     { name: "Tee Ball", note: "Little League division.", link: LL.teeball },
-    { name: "Farm", note: "EBLL local division, details TBD.", local: true },
+    { name: "Farm", note: "Check local eligibility in Sports Connect.", local: true },
     { name: "Minor League (baseball)", note: "Little League division.", link: LL.baseball },
     { name: "Major Division (baseball)", note: "Little League division.", link: LL.baseball },
     { name: "Softball divisions", note: "Little League divisions.", link: LL.softball },
@@ -1972,7 +1801,7 @@ function Divisions() {
     <div>
       <Heading>Divisions Guide</Heading>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 14 }}>
-        <SampleTag text="TBD by board" />
+
         <span className="ebll-light" style={{ color: LIGHT, fontSize: 15 }}>Divisions are being confirmed with the league. This list shows divisions EBLL may offer.</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
@@ -1980,7 +1809,7 @@ function Divisions() {
           <div key={r.name} style={{ ...card, borderTop: "4px solid " + GOLD }}>
             <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 18 }}>{r.name}</div>
             <div className="ebll-light" style={{ color: LIGHT, fontSize: 14, marginTop: 6 }}>{r.note}</div>
-            {r.local && <div style={{ marginTop: 8 }}><SampleTag text="EBLL local · TBD" /></div>}
+
             {r.link && <div style={{ marginTop: 8, fontSize: 14 }}><ExtLink href={r.link.url}>{r.link.label}</ExtLink></div>}
           </div>
         ))}
@@ -2070,48 +1899,13 @@ function Financial({ go }: { go: (t: TabId) => void }) {
       <Heading>Financial Help</Heading>
       <div style={{ ...card, borderLeft: "6px solid " + GOLD_BRIGHT, maxWidth: 760 }}>
         <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.5 }}>Cost should never be a barrier to a child playing Little League.</div>
-        <div className="ebll-light" style={{ color: LIGHT, fontSize: 16, lineHeight: 1.6, marginTop: 8 }}>If registration fees are a hardship for your family, please reach out to the board about grant opportunities. All requests are kept confidential.</div>
+        <div className="ebll-light" style={{ color: LIGHT, fontSize: 16, lineHeight: 1.6, marginTop: 8 }}>If registration fees are a hardship for your family, please reach out to the board about grant opportunities. Please discuss financial details privately with a board member.</div>
         <div style={{ marginTop: 14 }}><Btn label="Contact the league" onClick={() => go("contact")} kind="gold" /></div>
       </div>
     </div>
   );
 }
 
-function Bylaws() {
-  return (
-    <div>
-      <Heading>Bylaws</Heading>
-      <ComingSoon title="Bylaws coming soon">The league's bylaws will be posted here.</ComingSoon>
-    </div>
-  );
-}
-
-function BecomeSponsor({ go }: { go: (t: TabId) => void }) {
-  return (
-    <div>
-      <Heading>Become a Sponsor</Heading>
-      <ComingSoon title="Sponsorship levels and sponsor form">
-        Sponsorship levels and an online sponsor form are coming soon. For now, please contact the league if your business would like to sponsor EBLL.
-        <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 16 }}>
-          <TextBtn label="Contact the league →" onClick={() => go("contact")} />
-          <TextBtn label="See our current sponsors →" onClick={() => go("sponsors")} />
-        </div>
-      </ComingSoon>
-    </div>
-  );
-}
-
-function Donate({ go }: { go: (t: TabId) => void }) {
-  return (
-    <div>
-      <Heading>Donate</Heading>
-      <ComingSoon title="Online donations coming soon">
-        Contact the league to donate.
-        <div style={{ marginTop: 12 }}><TextBtn label="Contact the league →" onClick={() => go("contact")} /></div>
-      </ComingSoon>
-    </div>
-  );
-}
 
 function VolunteerRoles({ go }: { go: (t: TabId) => void }) {
   const examples = ["Team parent", "Snack shack", "Field crew", "Scorekeeper", "Board seats"];
@@ -2119,12 +1913,8 @@ function VolunteerRoles({ go }: { go: (t: TabId) => void }) {
   return (
     <div>
       <Heading>Volunteer Roles</Heading>
-      <ComingSoon title="Ways to help" tag="TBD by board">
-        EBLL is run entirely by volunteers. The board will list open roles and how to sign up here.
-        <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          <span style={{ fontWeight: 700 }}>Roles we'll list here (examples):</span>
-          <SampleTag text="Examples only" />
-        </div>
+      <ComingSoon title="Ways to help" tag="Volunteer guide">
+Ask the board which opportunities are open this season. Examples include
         <ul style={{ margin: "6px 0 0", paddingLeft: 20 }}>
           {examples.map((x) => <li key={x}>{x}</li>)}
         </ul>
@@ -2135,13 +1925,13 @@ function VolunteerRoles({ go }: { go: (t: TabId) => void }) {
         <InfoSection
           title="How to volunteer"
           intro="Anyone approved by the league can volunteer. It starts with an application, a background check, and Abuse Awareness training, and volunteer approval is renewed every year."
-          extra="Open EBLL volunteer jobs and how to sign up: TBD by board."
+extra="Ask the board about openings."
           items={pick("volunteer", "volOpps", "volApp", "volProcess")}
         />
         <InfoSection
           title="Background checks"
           intro="Little League requires an annual background check through J.D. Palatine (JDP) for volunteers who have regular contact with players. Massachusetts law has its own rules for youth leagues too."
-          extra="EBLL's step-by-step process: TBD by board."
+extra="Confirm screening and training requirements with the league before volunteering."
           items={pick("bgChecks", "jdp", "jdpFaq", "jdpVol", "stateBg")}
         />
         <InfoSection
@@ -2167,8 +1957,7 @@ function AllStars() {
   return (
     <div>
       <Heading>All-Stars</Heading>
-      <ComingSoon title="All-Star selection and dates TBD" tag="TBD by board">
-        Details on how EBLL selects All-Star teams, and this year's dates, will be posted here.
+<ComingSoon title="Tournament play" tag="All-Stars">Ask your division VP for selection details and dates.
         <div style={{ marginTop: 10 }}><ExtLink href={LL.tournament.url}>{LL.tournament.label}</ExtLink></div>
       </ComingSoon>
     </div>
@@ -2176,9 +1965,7 @@ function AllStars() {
 }
 
 function Contact() {
-  const [sent, setSent] = useState(false);
-  const field: CSSProperties = { width: "100%", boxSizing: "border-box", border: `1px solid ${GOLD}`, borderRadius: 8, padding: "10px 12px", fontSize: 15, ...paint(PAGE_BG), color: "#FFFFFF" };
-  const label: CSSProperties = { display: "block", color: LIGHT, fontWeight: 600, fontSize: 14, margin: "12px 0 4px" };
+
   return (
     <div>
       <Heading>Contact</Heading>
@@ -2186,21 +1973,15 @@ function Contact() {
         <div className="ebll-on-dark" style={{ ...card, background: NAVY, color: "#FFFFFF", borderBottom: `5px solid ${GOLD}` }}>
           <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", fontSize: 12 }}>Mailing address</div>
           <div style={{ fontSize: 18, marginTop: 8, lineHeight: 1.5 }}>Little League of East Bridgewater<br />P.O. Box 75<br />East Bridgewater, MA 02333</div>
-          <div className="ebll-light" style={{ marginTop: 18, color: LIGHT, fontSize: 14 }}>League email: TBD by board</div>
+
           <div className="ebll-light" style={{ marginTop: 6, color: LIGHT, fontSize: 14 }}>Registration: <a className="ebll-gold" href={SC_LOGIN_URL} target="_blank" rel="noopener noreferrer" style={{ color: GOLD_BRIGHT, fontWeight: 700 }}>log in to Sports Connect</a></div>
         </div>
         <div style={card}>
-          <div className="ebll-gold" style={{ color: GOLD_BRIGHT, fontWeight: 700, fontSize: 18 }}>Send us a message <SampleTag text="Placeholder form" /></div>
-          <span style={label}>Your name</span>
-          <input style={field} placeholder="Name" aria-label="Your name" />
-          <span style={label}>Your email</span>
-          <input style={field} placeholder="Email address" aria-label="Your email" />
-          <span style={label}>Message</span>
-          <textarea style={{ ...field, minHeight: 90, resize: "vertical" }} placeholder="How can we help?" aria-label="Message" />
-          <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-            <button className="ebll-on-gold" type="button" onClick={() => setSent(true)} style={{ ...paint(GOLD_BRIGHT), color: NAVY, border: "none", borderRadius: 8, padding: "10px 18px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>Send (demo)</button>
-            {sent && <span className="ebll-light" style={{ color: LIGHT, fontSize: 14 }}>Message received (demo). Nothing was actually sent.</span>}
-          </div>
+<h2>Who can help?</h2>
+<p>For schedules and game decisions, check your team messages or ask your coach.</p>
+<p>For placement, ask the Player Agent. For program questions, ask the baseball or softball VP.</p>
+<a className="ebll-gold" href={pageUrl("board")}>Board directory →</a>
+<p>For current league contact information, visit the <a className="ebll-gold" href="https://clubs.bluesombrero.com/Default.aspx?tabid=971835" target="_blank" rel="noopener noreferrer">official league site</a>.</p>
         </div>
       </div>
     </div>
@@ -2210,7 +1991,7 @@ function Contact() {
 // Ask EBLL resolves topics locally. Never send or retain question text in chat history.
 type ParentTopic = keyof typeof parentFaq;
 type AskTopic = ParentTopic | "parking" | "facilities" | "status" | "updates" | "calendar" | "team" | "rules" | "private" | "report" | "unknown" | "board";
-type AskIntent = {topic: AskTopic; fields: number[]};
+type AskIntent = {sheetId?:string;topic: AskTopic; fields: number[]};
 type HelpLink = LLItem & {tab?: TabId; anchor?: string};
 type HelpAnswer = {title: string; text: string; links: HelpLink[]; notice?: Simulation};
 const helpPage = (label: string, tab: TabId, anchor?: string): HelpLink => ({label,tab,anchor,url:pageUrl(tab,anchor)});
@@ -2231,7 +2012,7 @@ function classifyAsk(raw: string, previous?: AskIntent): AskIntent {
   if (/\b(injury|injuries|injured|hurt|accident|concussion|insurance claim|bleeding|pain|broken|return to play)\b/.test(s)) return result("injury");
   if (/\b(medical|health form|release form|medical waiver)\b/.test(s)) return result("medical");
   if (/\b(roster|team assignment|assigned|which team|what team|my team|team list|teammates|password|log ?in|my account|my coach|phone number|contact info|email address)\b/.test(s) && !/rain|cancel|still on|delayed/.test(s)) return result("team");
-  if (/\b(financial|aid|assistance|afford|grant|grants|scholarship|scholarships|hardship|fee waiver|help paying|help with (fees|costs)|cant pay)\b/.test(s)) return result("aid");
+  if (/\b(financial|aid|assistance|afford|grant|grants|scholarship|scholarships|hardship|fee waivers?|help paying|help with (fees|costs)|cant pay)\b/.test(s)) return result("aid");
   if (/\b(refund|refunds|cancel (my |a )?registration|withdraw|reimbursement)\b/.test(s)) return result("unknown");
   if (/\b(latest (news|announcement|notice)|field (cleanup|clean up)|volunteer day)\b/.test(s)) return result("updates");
   if (/\b(bathrooms?|restrooms?|toilets?)\b/.test(s) || /(?:where|find|location).*(?:snack shack|concession)/.test(s)) return result("facilities");
@@ -2286,6 +2067,85 @@ function askAnswer(intent: AskIntent, update?: Simulation|null): HelpAnswer {
   const prefix = topic==="injury" ? "I can share league forms, but can’t provide medical advice.\n" : "";
   return reply(item.q,prefix+item.a,links.length?links:[faqPage]);
 }
+type SheetFAQ = {id:string; q:string; a:string; alt:string; url:string; sport:string};
+const sheetHeader = ["FAQ ID","Question","Answer","Alternate","Source","Sport","Season"];
+const EmptyGuide:SheetFAQ[]=[];
+const Guide = createContext<SheetFAQ[]>(EmptyGuide);
+function checkGuide(rows: unknown):SheetFAQ[]{
+  if(!Array.isArray(rows)||rows.length>299)throw Error();
+  const seen = new Set<string>();
+  const year = new Date().toLocaleString("en-US",{year:"numeric",timeZone:"America/New_York"});
+  return rows.map(raw=>{
+    if(!Array.isArray(raw)||raw.length!==7||raw.some(x=>typeof x!=="string")) throw Error();
+    const [id,q,a,alt,url,sport,season]=raw.map(x=>x.trim());
+    if(season!==year||!/^Q\d{2,4}$/.test(id)||seen.has(id)||["Q16","Q19"].includes(id)||
+       !q||!a||q.length>240||a.length>1800||alt.length>240||!["Both","Softball","Baseball"].includes(sport)||
+       /@|https?:|(?:\d[ ().-]*){10}|\b(?:tbd|placeholder|todo)\b|#(?:REF!|N\/A|VALUE!)/i.test(q+" "+a+" "+alt)||
+       !/^https:\/\/(?:www\.littleleague\.org|apps\.littleleague\.org|clubs\.bluesombrero\.com|ebll-website\.netlify\.app)\//.test(url)) throw Error();
+    seen.add(id);
+    return {id,q,a,alt,url,sport};
+  });
+}
+function parsePaste(text:string){
+  const rows=text.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split("\t"));
+  if(JSON.stringify(rows.shift())!==JSON.stringify(sheetHeader))throw Error();
+  return checkGuide(rows);
+}
+const exampleGuide = [sheetHeader,["Q24","What are the registration fees?","Fictional example only. Registration costs $25 in this practice scenario. This is not an EBLL fee.","How much does it cost?","https://ebll-website.netlify.app/parents","Both","2027"]].map(r=>r.join("\t")).join("\n");
+const coreIDs:Partial<Record<AskTopic,string>>={register:"Q01",age:"Q02",aid:"Q03",bat:"Q04",gear:"Q05",medical:"Q06",conduct:"Q07",volunteer:"Q08",injury:"Q09",stars:"Q10",challenger:"Q11",rain:"Q12",facilities:"Q15",team:"Q17",calendar:"Q18",rules:"Q20",report:"Q21",board:"Q22"};
+function resolveSheet(rows:SheetFAQ[],intent:AskIntent,question=""){
+  if(["status","updates","private","injury","report","rules","team"].includes(intent.topic))return;
+  const clean=(x:string)=>x.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const q=clean(question);
+  if(intent.topic==="aid")return rows.find(r=>r.id==="Q03");
+  const matches=rows.filter(r=>q&&!(r.sport==="Baseball"&&q.includes("softball"))&&!(r.sport==="Softball"&&q.includes("baseball"))&&(clean(r.q)===q||clean(r.alt)===q));
+  if(matches.length)return matches.length===1?matches[0]:undefined;
+  const specific:[RegExp,string][]=[
+    [/\b(refund|refunds|reimbursement)\b/,"Q25"],[/\b(sibling|fee|fees|cost|price|discount|how much)\b/,"Q24"],
+    [/\b(register|registration|sign up)\b.*\b(open|close|deadline|start|end)\b/,"Q23"],
+    [/\b(picture day|team photos)\b/,"Q46"],[/\b(opening day|kickoff)\b/,"Q47"],[/\b(bylaws)\b/,"Q52"]
+  ];
+  for(const [pattern,id] of specific)if(pattern.test(q)){
+    const found=rows.find(r=>r.id===id&&r.sport==="Both");if(found)return found;
+  }
+  const id=intent.topic==="parking"&&intent.fields.length===1?(intent.fields[0]<2?"Q14":"Q13"):coreIDs[intent.topic];
+  return rows.find(r=>r.id===id&&r.sport==="Both");
+}
+function sheetAnswer(item:SheetFAQ):HelpAnswer{
+  const local=item.url.startsWith("https://ebll-website.netlify.app/");
+  const path=local?new URL(item.url).pathname:"";
+  const tab=local?(Object.keys(pagePaths) as TabId[]).find(k=>pagePaths[k]===path):undefined;
+  return {title:item.q,text:item.a,links:[tab?helpPage("League reference",tab):{label:"Source",url:item.url}]};
+}
+function guideFaq(rows:SheetFAQ[]):FaqItem[]{
+  const base=Object.entries(parentFaq).map(([key,item])=>{
+    const replacement=rows.find(r=>r.id===coreIDs[key as AskTopic]&&r.sport==="Both");
+    return replacement?{...item,q:replacement.q,a:replacement.a}:item;
+  });
+  return [...base,...rows.filter(r=>!/^Q0[1-9]$|^Q1[012]$/.test(r.id)||r.sport!=="Both").map(r=>({q:r.q,a:r.a,lead:"Reference",links:[{url:r.url,label:"View source"}]}))];
+}
+function GuideTools({local,remote,apply}:{local:SheetFAQ[]|null;remote:SheetFAQ[];apply:(rows:SheetFAQ[]|null)=>void}){
+  const [text,setText]=useState("");
+  const [error,setError]=useState("");
+  function check(){
+    try{const rows=parsePaste(text);apply(rows);setError("");setText("")}
+    catch{apply(null);setText("");setError("Nothing imported. Copy only FAQ export columns A–G with the header. Check the season, ID, text and source.")}
+  }
+  return <details style={{maxWidth:650,margin:"5px auto",fontSize:14}}>
+    <summary style={{cursor:"pointer",padding:5}}>FAQ preview · {local!==null?local.length+" local answers":remote.length?remote.length+" connected answers":"Try a sample"}</summary>
+    <div style={{background:"#fffaf0",textAlign:"left",padding:15,borderRadius:12,fontWeight:500,lineHeight:1.5}}>
+      <strong>Test Ask EBLL in this tab</strong>
+      <p style={{margin:"5px 0 10px"}}>Use the fictional example or copy A1:G300 from the FAQ export tab. Never paste the tracker, drafts or private information. Nothing is uploaded. Reload to clear.</p>
+      <textarea aria-label="FAQ export rows" value={text} onChange={e=>setText(e.target.value)} rows={3} spellCheck={false} maxLength={750000}
+        style={{width:"100%",boxSizing:"border-box",padding:9,background:"white",border:"1px solid #9aaabc",borderRadius:7,fontSize:16}} placeholder="Paste FAQ export here, including its header" />
+      <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:8}}>
+        {[["Try fictional example",()=>{apply(parsePaste(exampleGuide));setText("");setError("")}],["Preview rows",check],["Clear preview",()=>{apply(null);setText("");setError("")}]].map(([name,fn])=><button key={String(name)} type="button" onClick={fn as ()=>void} style={{padding:"9px 11px",background:name==="Preview rows"?GOLD_BRIGHT:"white",border:"1px solid #102344",borderRadius:7,fontWeight:700,cursor:"pointer"}}>{String(name)}</button>)}
+      </div>
+      <p role="status" style={{margin:"9px 0 0"}}>{error||(local===null?"The regular board preview is active.":local.length?"Local test only. Open Ask EBLL and ask “"+local[0].q+"”":"No eligible rows. The regular preview answers remain available.")}</p>
+    </div>
+  </details>
+}
+
 const askStyles = `
 .ebll-site [data-floating=bottom]:has(.ask-panel){z-index:65}
 .ask-panel,.ask-panel *{box-sizing:border-box}
@@ -2314,7 +2174,9 @@ function AskEBLL({go}:{go:(tab:TabId,anchor?:string)=>void}) {
   const input = useRef<HTMLInputElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const last = history.at(-1);
-  const answer = last ? askAnswer(last,update) : null;
+  const guide = useContext(Guide);
+  const selected = last?.sheetId ? guide.find(r=>r.id===last.sheetId) : undefined;
+  const answer = selected ? sheetAnswer(selected) : last ? askAnswer(last,update) : null;
   const notice = answer?.notice;
   const close = (restore=true)=>{
     setOpen(false);setDraft("");setHistory([]);
@@ -2325,7 +2187,9 @@ function AskEBLL({go}:{go:(tab:TabId,anchor?:string)=>void}) {
     if (scroll.current) scroll.current.scrollTop=0;
     if (!last && window.innerWidth>650) input.current?.focus({preventScroll:true});
   },[open,history]);
-  function ask(intent:AskIntent) {
+  function ask(intent:AskIntent,question="") {
+    const item=resolveSheet(guide,intent,question);
+    if(item)intent={...intent,sheetId:item.id};
     setHistory(old=>[...old.slice(-7),intent]);
     setDraft("");
     input.current?.blur();
@@ -2350,6 +2214,7 @@ function AskEBLL({go}:{go:(tab:TabId,anchor?:string)=>void}) {
       <div aria-live="polite" aria-atomic="true">
         {answer ? <div className="ask-bubble">
           <strong className="ebll-gold" style={{display:"block",fontSize:17,lineHeight:1.3,marginBottom:8}}>{answer.title}</strong>
+          {selected&&<div style={{background:"#fff0bd",padding:6,marginBottom:8,fontWeight:700,fontSize:12}}>FAQ preview · {selected.sport==="Both"?"Baseball & softball":selected.sport}</div>}
           {answer.text}
           {notice && <div style={{marginTop:12,padding:12,borderLeft:"4px solid #f5bf36",background:"#fcf9f2"}}>
             <small>Simulation · {eastern(notice.at)}</small>
@@ -2360,6 +2225,8 @@ function AskEBLL({go}:{go:(tab:TabId,anchor?:string)=>void}) {
           <div style={{marginTop:8}}>{answer.links.map(link)}</div>
         </div> : <div className="ask-bubble"><strong className="ebll-gold" style={{fontSize:17}}>How can I help?</strong><br/>Ask a league question or choose a topic. Try “Where do I park for Kiwanis?”</div>}
       </div>
+      {guide.length>0&&<details><summary style={{cursor:"pointer",fontWeight:700}}>Preview questions ({guide.length})</summary>
+      {guide.map(r=><button key={r.id} type="button" style={{width:"100%",display:"block",textAlign:"left",padding:9,marginTop:5,background:"white",borderRadius:8}} onClick={()=>{setHistory(old=>[...old.slice(-7),{topic:"unknown",fields:[],sheetId:r.id}]);setDraft("")}}>{r.q}</button>)}</details>}
       <div className="ask-picks">
         {history.length>1 && <button type="button" onClick={()=>setHistory(old=>old.slice(0,-1))}>← Previous answer</button>}
         {(last?.topic==="status" || last?.topic==="parking") && askFields.map((name,i)=><button type="button" key={name} onClick={()=>ask({topic:last.topic,fields:[i]})}>{name}</button>)}
@@ -2369,7 +2236,7 @@ function AskEBLL({go}:{go:(tab:TabId,anchor?:string)=>void}) {
       <div style={{fontSize:12,marginTop:8}}>Answers come from league pages and this tab’s simulated updates. Questions stay in this browser.</div>
     </div>
     <div style={{fontSize:12,padding:"6px 12px",background:"#edf2f8"}}>Leave out names, birth dates and private details.</div>
-    <form onSubmit={e=>{e.preventDefault();if(draft.trim()) ask(classifyAsk(draft,last))}}>
+    <form onSubmit={e=>{e.preventDefault();if(draft.trim()) ask(classifyAsk(draft,last),draft)}}>
       <input ref={input} value={draft} autoComplete="off" maxLength={240} spellCheck={false} aria-label="Ask a league question" placeholder={last?"Ask a follow-up…":"Type a question…"} onChange={e=>setDraft(e.target.value)}/>
       <button type="submit" disabled={!draft.trim()} className="ebll-on-gold">Ask</button>
     </form>
@@ -2399,11 +2266,30 @@ function usePreviewNews(items: AnnPost[]): AnnPost[] {
 function usePreviewFields() {
   const u = useContext(Sim);
   const states: FieldState[] = ["Awaiting update","Closed","Open","Delayed"];
-  return { rows: u === undefined ? SAMPLE_FIELD_STATUS : SAMPLE_FIELD_STATUS.map((f,i)=>({...f,state:states[u?.fields[i] ?? 0]})),
-    stamp: u === undefined ? "Updated at 3:42 PM Eastern (sample)" : u?.fields.some(Boolean) ? "Demo • " + eastern(u.at) : "No field updates in this demo" };
+  return { rows: SAMPLE_FIELD_STATUS.map((f,i)=>({...f,state:states[u?.fields[i] ?? 0]})),
+    stamp: u?.fields.some(Boolean) ? "Demo • " + eastern(u.at) : "No current field update" };
 }
 export default function App() {
   const [center,setCenter] = useState(isCenter);
+  const [local,setLocal] = useState<SheetFAQ[]|null>(null);
+  const [remote,setRemote] = useState<SheetFAQ[]>(EmptyGuide);
+  useEffect(()=>{
+    if(!previewHost||location.hostname!=="ebll-website.netlify.app")return;
+    let live=true;
+    const refresh=async()=>{
+      try{
+        const response=await fetch("/.netlify/functions/faq",{cache:"no-store",signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw Error();
+        const next=checkGuide((await response.json()).rows);
+        if(live)setRemote(next);
+      }catch{if(live)setRemote(EmptyGuide)}
+    };
+    void refresh();
+    const id=window.setInterval(()=>{if(!document.hidden)void refresh()},300000);
+    const focus=()=>{if(!document.hidden)void refresh()};
+    document.addEventListener("visibilitychange",focus);
+    return ()=>{live=false;clearInterval(id);document.removeEventListener("visibilitychange",focus)};
+  },[]);
   const [started,setStarted] = useState(isCenter);
   const [update,setUpdate] = useState<Simulation|null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -2450,11 +2336,11 @@ export default function App() {
       <button type="button" onClick={()=>switchView(false)} style={{alignSelf:"center",background:"transparent",border:0,padding:"10px 16px",fontWeight:700,color:"#ffda77",cursor:"pointer"}}>← View website preview</button>
       <iframe ref={frame} onLoad={sizeEditor} title="EBLL Communications Center demo" sandbox="allow-scripts" srcDoc={centerHTML} style={{border:0,width:"100%",flex:1,minHeight:0}} />
     </div>}
-    {!center && <Sim.Provider value={started ? update : undefined}><LeagueSite openCenter={()=>switchView(true)} /></Sim.Provider>}
+    {!center && <Sim.Provider value={started ? update : undefined}><Guide.Provider value={previewHost ? local ?? remote : EmptyGuide}><LeagueSite tools={previewHost ? <GuideTools local={local} remote={remote} apply={setLocal}/> : null} openCenter={()=>switchView(true)} /></Guide.Provider></Sim.Provider>}
   </>;
 }
 
-function LeagueSite({openCenter}:{openCenter:()=>void}) {
+function LeagueSite({openCenter,tools}:{openCenter:()=>void;tools:ReactNode}) {
   const demo = useContext(Sim);
   const theme = useGrokTheme();
   const narrow = useNarrow();
@@ -2498,8 +2384,11 @@ function LeagueSite({openCenter}:{openCenter:()=>void}) {
       <style>{FORCE_LIGHT_CSS}</style>
       <div className="ebll-on-gold" style={{ background: GOLD, color: NAVY, textAlign: "center", fontWeight: 700, fontSize: 13, padding: "6px 12px", letterSpacing: 0.3 }}>
         {demo ? "Simulated update • This tab only • Expires " + eastern(demo.until) : "Board preview • Sample content"}
+{previewHost && <details style={{maxWidth:"100%",textAlign:"center"}}><summary style={{cursor:"pointer",padding:6}}>Board preview tools</summary>
         {previewHost && <button type="button" onClick={openCenter} style={{margin:"3px 8px",padding:"7px 12px",borderRadius:7,background:"#fff9e5",color:NAVY,border:"1px solid "+NAVY,cursor:"pointer",fontWeight:700}}>{demo === undefined ? "Communications Center demo →" : "← Back to Communications Center"}</button>}
         {demo === undefined && <button type="button" aria-pressed={alertOn} onClick={() => setAlertOn(!alertOn)} style={{ marginLeft: 12, background: "transparent", border: "1px solid " + NAVY, borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: NAVY }}>{alertOn ? "Hide sample urgent alert" : "Preview sample urgent alert"}</button>}
+        {tools}
+</details>}
       </div>
       <header style={{ ...paint(CARD_BG), borderBottom: "3px solid " + GOLD, boxShadow: "0 2px 12px rgba(16,35,68,0.07)", position: "relative", zIndex: 40 }}>
         <NavBar tab={tab} go={nav} />
@@ -2530,18 +2419,17 @@ function LeagueSite({openCenter}:{openCenter:()=>void}) {
         {tab === "resources" && <Resources go={setTab} />}
         {tab === "coaches" && <Coaches go={setTab} />}
         {tab === "board" && <Board />}
-        {tab === "sponsors" && <Sponsors />}
-        {tab === "apparel" && <Apparel />}
+{tab && ["sponsors","apparel","bylaws","becomeSponsor","donate"].includes(tab) && <div><Heading>Page unavailable</Heading><p>This page is outside the current preview.</p><TextBtn label="Return home" onClick={() => setTab("home")} /></div>}
+
         {tab === "contact" && <Contact />}
         {tab === "conduct" && <Conduct />}
-        {tab === "bylaws" && <Bylaws />}
+
         {tab === "divisions" && <Divisions />}
         {tab === "financial" && <Financial go={setTab} />}
         {tab === "allstars" && <AllStars />}
         {tab === "weather" && <Weather go={setTab} />}
         {tab === "volunteerRoles" && <VolunteerRoles go={setTab} />}
-        {tab === "becomeSponsor" && <BecomeSponsor go={setTab} />}
-        {tab === "donate" && <Donate go={setTab} />}
+
         {tab === "announcements" && <Announcements go={setTab} />}
         {tab === "startHere" && <StartHere go={nav} />}
       </main>
@@ -2556,10 +2444,9 @@ function LeagueSite({openCenter}:{openCenter:()=>void}) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center", marginTop: 6 }}>
           <a className="ebll-gold" href={pageUrl("announcements")} onClick={e => followLink(e, () => setTab("announcements"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Announcements</a>
           <a className="ebll-gold" href={pageUrl("conduct")} onClick={e => followLink(e, () => setTab("conduct"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Code of Conduct</a>
-          <a className="ebll-gold" href={pageUrl("donate")} onClick={e => followLink(e, () => setTab("donate"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Donate</a>
-          <a className="ebll-gold" href={pageUrl("sponsors")} onClick={e => followLink(e, () => setTab("sponsors"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Sponsors</a>
+
           <a className="ebll-gold" href={pageUrl("resources")} onClick={e => followLink(e, () => setTab("resources"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>Resources</a>
-          <a className="ebll-gold" href={pageUrl("apparel")} onClick={e => followLink(e, () => setTab("apparel"))} style={{ background: "transparent", border: "none", color: GOLD_BRIGHT, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0 }}>League Store</a>
+
         </div>
         <div className="ebll-gold" style={{ color: GOLD_BRIGHT }}>Mockup for board review · sample content · not the live site</div>
       </footer>
